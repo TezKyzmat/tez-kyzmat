@@ -115,9 +115,11 @@ $("sendCode").onclick=function(){
  var p=$("phone").value.replace(/[\s()-]/g,"");
  if(!/^\+996\d{9}$/.test(p)){lerr("Введите номер в формате +996XXXXXXXXX");return}
  lerr("");$("sendCode").disabled=true;
- if(!rcv)rcv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"});
+ try{if(rcv)rcv.clear()}catch(x){}
+ $("rc").innerHTML="";var el=document.createElement("div");$("rc").appendChild(el);
+ rcv=new firebase.auth.RecaptchaVerifier(el,{size:"invisible"});
  auth.signInWithPhoneNumber(p,rcv).then(function(c){conf=c;phoneNum=p;$("codeBox").classList.remove("hid");$("sendCode").textContent="Отправить код ещё раз";$("sendCode").disabled=false})
- .catch(function(e){$("sendCode").disabled=false;lerr("Не удалось отправить SMS: "+(e.code||e.message));try{rcv.clear();rcv=null}catch(x){}})};
+ .catch(function(e){$("sendCode").disabled=false;lerr("Не удалось отправить SMS: "+(e.code||e.message));try{rcv.clear()}catch(x){}rcv=null})};
 $("confirm").onclick=function(){if(!conf)return;lerr("");
  conf.confirm($("code").value.trim()).catch(function(){lerr("Неверный код, попробуйте ещё раз")})};
 $("logout").onclick=function(){stopAll();auth.signOut()};
