@@ -38,14 +38,28 @@ select,input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 <h1>🚕 Tez Kyzmat <small class="mut" style="font-size:13px;font-weight:400">такси Кыргызстана</small></h1>
 
 <section id="login" class="card">
- <b>Вход по номеру телефона</b>
- <label for="phone">Номер телефона</label>
- <input id="phone" type="tel" inputmode="tel" value="+996" autocomplete="tel">
- <button class="btn" id="sendCode">Получить SMS-код</button>
- <div id="codeBox" class="hid">
-  <label for="code">Код из SMS</label>
-  <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-  <button class="btn" id="confirm">Войти</button>
+ <b>Вход в приложение</b>
+ <div class="tabs" style="margin-top:10px"><button class="t on" id="lmE"><b>E-mail</b></button><button class="t" id="lmP"><b>Телефон</b></button></div>
+
+ <div id="lE">
+  <label for="email">Почта</label>
+  <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@mail.com">
+  <label for="pw">Пароль (минимум 6 символов)</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <button class="btn" id="eIn">Войти</button>
+  <button class="btn sec" id="eUp">Создать аккаунт</button>
+  <button class="btn sec" id="eReset">Забыл пароль</button>
+ </div>
+
+ <div id="lP" class="hid">
+  <label for="phone">Номер телефона</label>
+  <input id="phone" type="tel" inputmode="tel" value="+996" autocomplete="tel">
+  <button class="btn" id="sendCode">Получить SMS-код</button>
+  <div id="codeBox" class="hid">
+   <label for="code">Код из SMS</label>
+   <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+   <button class="btn" id="confirm">Войти</button>
+  </div>
  </div>
  <div class="err" id="lerr"></div>
  <div id="rc"></div>
@@ -86,6 +100,7 @@ select,input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
   <label for="n">Имя</label><input id="n" placeholder="Эрмек Асанов">
   <label for="c">Машина</label><input id="c" placeholder="Toyota Camry, белая">
   <label for="pl">Госномер</label><input id="pl" placeholder="01KG 123 ABC">
+  <label for="ph">Телефон для связи</label><input id="ph" type="tel" inputmode="tel" placeholder="+996 555 00 00 00">
   <button class="btn" id="online">Выйти на линию</button>
  </section>
  <section id="dList" class="hid card"><b>Свободные заказы</b><div id="orders" class="mut">Ждём заказы…</div>
@@ -93,6 +108,7 @@ select,input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
  <section id="dAct" class="hid card"><b id="aT"></b><div class="row"><span id="aR" class="mut"></span><b id="aP"></b></div>
   <button class="btn" id="aB"></button><button class="btn sec" id="aC">Отменить заказ</button></section>
 </div>
+<div class="mut" id="who" style="font-size:13px;text-align:center;margin-top:8px"></div>
 <button class="btn sec" id="logout">Выйти из аккаунта</button>
 </div>
 </main>
@@ -109,8 +125,18 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
 
-var rcv=null,conf=null,uid=null,phoneNum="";
+var rcv=null,conf=null,uid=null,contact="";
 function lerr(m){$("lerr").textContent=m||""}
+$("lmE").onclick=function(){$("lmE").classList.add("on");$("lmP").classList.remove("on");$("lE").classList.remove("hid");$("lP").classList.add("hid");lerr("")};
+$("lmP").onclick=function(){$("lmP").classList.add("on");$("lmE").classList.remove("on");$("lP").classList.remove("hid");$("lE").classList.add("hid");lerr("")};
+
+var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/wrong-password":"Неверный пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Создать аккаунт»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Вход по почте не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
+function eerr(e){lerr(EM[e.code]||("Ошибка: "+(e.code||e.message)))}
+$("eIn").onclick=function(){lerr("");auth.signInWithEmailAndPassword($("email").value.trim(),$("pw").value).catch(eerr)};
+$("eUp").onclick=function(){lerr("");auth.createUserWithEmailAndPassword($("email").value.trim(),$("pw").value).catch(eerr)};
+$("eReset").onclick=function(){var m=$("email").value.trim();if(!m){lerr("Введите почту");return}
+ auth.sendPasswordResetEmail(m).then(function(){lerr("Письмо для сброса пароля отправлено на "+m)}).catch(eerr)};
+
 $("sendCode").onclick=function(){
  var p=$("phone").value.replace(/[\s()-]/g,"");
  if(!/^\+996\d{9}$/.test(p)){lerr("Введите номер в формате +996XXXXXXXXX");return}
@@ -118,13 +144,13 @@ $("sendCode").onclick=function(){
  try{if(rcv)rcv.clear()}catch(x){}
  $("rc").innerHTML="";var el=document.createElement("div");$("rc").appendChild(el);
  rcv=new firebase.auth.RecaptchaVerifier(el,{size:"invisible"});
- auth.signInWithPhoneNumber(p,rcv).then(function(c){conf=c;phoneNum=p;$("codeBox").classList.remove("hid");$("sendCode").textContent="Отправить код ещё раз";$("sendCode").disabled=false})
+ auth.signInWithPhoneNumber(p,rcv).then(function(c){conf=c;contact=p;$("codeBox").classList.remove("hid");$("sendCode").textContent="Отправить код ещё раз";$("sendCode").disabled=false})
  .catch(function(e){$("sendCode").disabled=false;lerr("Не удалось отправить SMS: "+(e.code||e.message));try{rcv.clear()}catch(x){}rcv=null})};
 $("confirm").onclick=function(){if(!conf)return;lerr("");
  conf.confirm($("code").value.trim()).catch(function(){lerr("Неверный код, попробуйте ещё раз")})};
 $("logout").onclick=function(){stopAll();auth.signOut()};
 auth.onAuthStateChanged(function(u){
- if(u){uid=u.uid;phoneNum=u.phoneNumber||phoneNum;$("login").classList.add("hid");$("app").classList.remove("hid");restore()}
+ if(u){uid=u.uid;contact=u.phoneNumber||u.email||"";$("who").textContent="Вы вошли: "+contact;$("login").classList.add("hid");$("app").classList.remove("hid");restore()}
  else{uid=null;$("app").classList.add("hid");$("login").classList.remove("hid")}});
 
 var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["ТЦ «Bishkek Park»",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836],["КГУСТА (ул. Малдыбаева)",42.8431,74.5922],["Джал (мкр)",42.8431,74.6187],["Аламедин-1",42.8841,74.6489]];
@@ -160,17 +186,17 @@ function stars(){document.querySelectorAll("#stars span").forEach(function(s,i){
 function renderHist(){$("hist").innerHTML=hist.length?hist.map(function(h){return'<div class="ord">'+esc(h.w)+" · "+esc(h.f)+" → "+esc(h.t)+"<br><b>"+esc(h.p)+" сом</b>"+(h.d?" · "+esc(h.d):"")+(h.r?" · "+"★".repeat(h.r):"")+"</div>"}).join(""):"Пока пусто"}renderHist();
 function watch(id){curId=id;if(unsubO)unsubO();unsubO=fs.collection("orders").doc(id).onSnapshot(function(s){if(s.exists){cur=s.data();showOrder(cur)}})}
 $("go").onclick=function(){var d=calc(),ref=fs.collection("orders").doc();
- var o={from:PLACES[$("from").value][0],to:PLACES[$("to").value][0],price:fare(TAR[tar],d),tariff:TAR[tar].n,pay:$("pay").value,status:"searching",pid:uid,pphone:phoneNum,created:Date.now(),driver:null};
+ var o={from:PLACES[$("from").value][0],to:PLACES[$("to").value][0],price:fare(TAR[tar],d),tariff:TAR[tar].n,pay:$("pay").value,status:"searching",pid:uid,pcontact:contact,created:Date.now(),driver:null};
  rate=0;stars();cur=o;showOrder(o);save("activeOrder",ref.id);
  ref.set(o).then(function(){watch(ref.id)}).catch(function(e){alert("Не удалось создать заказ: "+(e.code||e.message));endOrder()})};
 $("pCancel").onclick=function(){if(curId)fs.collection("orders").doc(curId).update({status:"cancelled"})};
 $("pFin").onclick=function(){if(cur&&cur.status==="done"){hist.unshift({f:cur.from,t:cur.to,p:cur.price,d:cur.driver&&cur.driver.name,r:rate,w:new Date().toLocaleDateString("ru-RU")});hist=hist.slice(0,20);save("taxiHist",JSON.stringify(hist));renderHist()}endOrder()};
 function endOrder(){if(unsubO){unsubO();unsubO=null}cur=null;curId=null;save("activeOrder","");$("pOrder").classList.add("hid");$("pForm").classList.remove("hid")}
-function restore(){var id=load("activeOrder");if(id&&!curId)watch(id);["n","c","pl"].forEach(function(k){$(k).value=load("drv_"+k)})}
+function restore(){var id=load("activeOrder");if(id&&!curId)watch(id);["n","c","pl","ph"].forEach(function(k){$(k).value=load("drv_"+k)})}
 
-["n","c","pl"].forEach(function(k){$(k).oninput=function(){save("drv_"+k,$(k).value)}});
-function drv(){return{name:$("n").value.trim(),car:$("c").value.trim(),plate:$("pl").value.trim(),phone:phoneNum,id:uid}}
-$("online").onclick=function(){var d=drv();if(!d.name||!d.car||!d.plate){alert("Заполните имя, машину и госномер");return}
+["n","c","pl","ph"].forEach(function(k){$(k).oninput=function(){save("drv_"+k,$(k).value)}});
+function drv(){return{name:$("n").value.trim(),car:$("c").value.trim(),plate:$("pl").value.trim(),phone:$("ph").value.trim(),id:uid}}
+$("online").onclick=function(){var d=drv();if(!d.name||!d.car||!d.plate||!d.phone){alert("Заполните имя, машину, госномер и телефон");return}
  $("dProf").classList.add("hid");$("dList").classList.remove("hid");if(unsubL)unsubL();
  unsubL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){
   var now=Date.now(),h="";s.docs.forEach(function(x){var o=x.data();if(now-o.created>600000||o.pid===uid)return;
