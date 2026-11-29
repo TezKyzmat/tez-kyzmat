@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tez Kyzmat</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14181f;--mut:#6b7280;--ac:#f5b700;--acx:#14181f;--ln:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#181c24;--tx:#f3f4f6;--mut:#9aa3b2;--ln:#2a303b}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:22px;margin:6px 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+select,input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
+.tabs,.tar{display:flex;gap:8px;margin-bottom:12px}
+.t{flex:1;border:2px solid var(--ln);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;background:var(--card);color:var(--tx);font:inherit}
+.t.on{border-color:var(--ac);background:rgba(245,183,0,.14)}
+.t b{display:block}.t small{color:var(--mut)}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;background:var(--ac);color:var(--acx);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
+.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+.mut{color:var(--mut)}.hid{display:none}
+.big{font-size:26px;font-weight:800}
+.spin{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:s 1s linear infinite;margin:10px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.stars span{font-size:34px;cursor:pointer;color:var(--ln)}.stars span.on{color:var(--ac)}
+.plate{border:2px solid var(--tx);border-radius:6px;padding:1px 8px;font-weight:700}
+.ord{border-top:1px solid var(--ln);padding:10px 0}
+.err{color:#dc2626;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>🚕 Tez Kyzmat <small class="mut" style="font-size:13px;font-weight:400">такси Кыргызстана</small></h1>
+
+<section id="login" class="card">
+ <b>Вход по номеру телефона</b>
+ <label for="phone">Номер телефона</label>
+ <input id="phone" type="tel" inputmode="tel" value="+996" autocomplete="tel">
+ <button class="btn" id="sendCode">Получить SMS-код</button>
+ <div id="codeBox" class="hid">
+  <label for="code">Код из SMS</label>
+  <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <button class="btn" id="confirm">Войти</button>
+ </div>
+ <div class="err" id="lerr"></div>
+ <div id="rc"></div>
+</section>
+
+<div id="app" class="hid">
+<div class="tabs"><button class="t on" id="tabP"><b>🙋 Пассажир</b></button><button class="t" id="tabD"><b>🚕 Водитель</b></button></div>
+
+<div id="P">
+ <section id="pForm">
+  <div class="card">
+   <label for="from">Откуда</label><select id="from"></select>
+   <label for="to">Куда</label><select id="to"></select>
+   <label for="pay">Оплата</label><select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select>
+  </div>
+  <div class="tar" id="tariffs"></div>
+  <div class="card"><div class="row"><span class="mut">Расстояние / время</span><b id="dist">—</b></div>
+   <div class="row"><span class="mut">Стоимость</span><span class="big" id="price">—</span></div></div>
+  <button class="btn" id="go">Заказать такси</button>
+ </section>
+ <section id="pOrder" class="hid card">
+  <div id="spin" class="spin"></div>
+  <b id="pTitle"></b>
+  <div id="pDrv" class="hid">
+   <div class="row"><span id="dN"></span><span class="plate" id="dPl"></span></div>
+   <div class="row"><span class="mut" id="dC"></span><a id="dT" style="color:var(--tx)"></a></div>
+  </div>
+  <div class="row"><span class="mut" id="pRoute"></span><b id="pPrice"></b></div>
+  <div id="rate" class="hid" style="text-align:center"><div class="mut">Оцените водителя</div><div class="stars" id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div>
+  <button class="btn sec" id="pCancel">Отменить заказ</button>
+  <button class="btn hid" id="pFin">Готово</button>
+ </section>
+ <div class="card"><b>История поездок</b><div id="hist" class="mut">Пока пусто</div></div>
+</div>
+
+<div id="D" class="hid">
+ <section class="card" id="dProf">
+  <label for="n">Имя</label><input id="n" placeholder="Эрмек Асанов">
+  <label for="c">Машина</label><input id="c" placeholder="Toyota Camry, белая">
+  <label for="pl">Госномер</label><input id="pl" placeholder="01KG 123 ABC">
+  <button class="btn" id="online">Выйти на линию</button>
+ </section>
+ <section id="dList" class="hid card"><b>Свободные заказы</b><div id="orders" class="mut">Ждём заказы…</div>
+  <button class="btn sec" id="offline">Уйти с линии</button></section>
+ <section id="dAct" class="hid card"><b id="aT"></b><div class="row"><span id="aR" class="mut"></span><b id="aP"></b></div>
+  <button class="btn" id="aB"></button><button class="btn sec" id="aC">Отменить заказ</button></section>
+</div>
+<button class="btn sec" id="logout">Выйти из аккаунта</button>
+</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var firebaseConfig={apiKey:"AIzaSyBXs676OH4_G9z_0sjLO46KkFJgTb4RYSs",authDomain:"tez-kyzmat-440ee.firebaseapp.com",projectId:"tez-kyzmat-440ee",storageBucket:"tez-kyzmat-440ee.firebasestorage.app",messagingSenderId:"871607437088",appId:"1:871607437088:web:1a6d4694da04aabb47f945"};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth(),fs=firebase.firestore();auth.languageCode="ru";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+
+var rcv=null,conf=null,uid=null,phoneNum="";
+function lerr(m){$("lerr").textContent=m||""}
+$("sendCode").onclick=function(){
+ var p=$("phone").value.replace(/[\s()-]/g,"");
+ if(!/^\+996\d{9}$/.test(p)){lerr("Введите номер в формате +996XXXXXXXXX");return}
+ lerr("");$("sendCode").disabled=true;
+ if(!rcv)rcv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"});
+ auth.signInWithPhoneNumber(p,rcv).then(function(c){conf=c;phoneNum=p;$("codeBox").classList.remove("hid");$("sendCode").textContent="Отправить код ещё раз";$("sendCode").disabled=false})
+ .catch(function(e){$("sendCode").disabled=false;lerr("Не удалось отправить SMS: "+(e.code||e.message));try{rcv.clear();rcv=null}catch(x){}})};
+$("confirm").onclick=function(){if(!conf)return;lerr("");
+ conf.confirm($("code").value.trim()).catch(function(){lerr("Неверный код, попробуйте ещё раз")})};
+$("logout").onclick=function(){stopAll();auth.signOut()};
+auth.onAuthStateChanged(function(u){
+ if(u){uid=u.uid;phoneNum=u.phoneNumber||phoneNum;$("login").classList.add("hid");$("app").classList.remove("hid");restore()}
+ else{uid=null;$("app").classList.add("hid");$("login").classList.remove("hid")}});
+
+var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["ТЦ «Bishkek Park»",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836],["КГУСТА (ул. Малдыбаева)",42.8431,74.5922],["Джал (мкр)",42.8431,74.6187],["Аламедин-1",42.8841,74.6489]];
+var TAR=[{n:"Эконом",b:60,k:17,m:1},{n:"Комфорт",b:90,k:23,m:1.15},{n:"Бизнес",b:150,k:34,m:1.3}],tar=0;
+function fill(s,i){s.innerHTML=PLACES.map(function(p,j){return'<option value="'+j+'">'+esc(p[0])+'</option>'}).join("");s.value=i}
+fill($("from"),0);fill($("to"),3);
+$("tariffs").innerHTML=TAR.map(function(t,i){return'<button class="t" data-i="'+i+'"><b>'+t.n+'</b><small id="tp'+i+'"></small></button>'}).join("");
+function km(a,b){var r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)*Math.sin(dl/2);return 12742*Math.asin(Math.sqrt(x))*1.3}
+function fare(t,d){return Math.max(100,Math.round((t.b+t.k*d)*t.m/10)*10)}
+function calc(){var a=PLACES[$("from").value],b=PLACES[$("to").value],d=km(a,b),same=$("from").value===$("to").value;
+ $("dist").textContent=same?"—":d.toFixed(1)+" км · "+Math.max(3,Math.round(d/.45))+" мин";
+ TAR.forEach(function(t,i){$("tp"+i).textContent=same?"—":fare(t,d)+" сом"});
+ $("price").textContent=same?"—":fare(TAR[tar],d)+" сом";$("go").disabled=same;
+ document.querySelectorAll("#tariffs .t").forEach(function(e){e.classList.toggle("on",+e.dataset.i===tar)});return d}
+document.querySelectorAll("#tariffs .t").forEach(function(e){e.onclick=function(){tar=+e.dataset.i;calc()}});
+$("from").onchange=$("to").onchange=calc;calc();
+
+$("tabP").onclick=function(){$("tabP").classList.add("on");$("tabD").classList.remove("on");$("P").classList.remove("hid");$("D").classList.add("hid")};
+$("tabD").onclick=function(){$("tabD").classList.add("on");$("tabP").classList.remove("on");$("D").classList.remove("hid");$("P").classList.add("hid")};
+
+var TXT={searching:"Ищем водителя…",accepted:"Водитель едет к вам",arrived:"Водитель на месте",riding:"Вы в пути",done:"Поездка завершена",cancelled:"Заказ отменён"};
+var cur=null,curId=null,unsubO=null,unsubL=null,unsubM=null,rate=0,hist=[],myId=null;
+try{hist=JSON.parse(load("taxiHist")||"[]")}catch(e){}
+function showOrder(o){
+ $("pForm").classList.add("hid");$("pOrder").classList.remove("hid");
+ $("pTitle").textContent=TXT[o.status]||"";$("pRoute").textContent=o.from+" → "+o.to;$("pPrice").textContent=o.price+" сом";
+ $("spin").classList.toggle("hid",o.status!=="searching");
+ var hasD=o.driver&&o.status!=="searching"&&o.status!=="cancelled";$("pDrv").classList.toggle("hid",!hasD);
+ if(hasD){$("dN").textContent=o.driver.name;$("dC").textContent=o.driver.car;$("dPl").textContent=o.driver.plate;$("dT").textContent=o.driver.phone;$("dT").href="tel:"+String(o.driver.phone).replace(/[^+\d]/g,"")}
+ var end=o.status==="done"||o.status==="cancelled";
+ $("pCancel").classList.toggle("hid",end||o.status==="riding");$("pFin").classList.toggle("hid",!end);$("rate").classList.toggle("hid",o.status!=="done")}
+function stars(){document.querySelectorAll("#stars span").forEach(function(s,i){s.classList.toggle("on",i<rate);s.onclick=function(){rate=i+1;stars()}})}stars();
+function renderHist(){$("hist").innerHTML=hist.length?hist.map(function(h){return'<div class="ord">'+esc(h.w)+" · "+esc(h.f)+" → "+esc(h.t)+"<br><b>"+esc(h.p)+" сом</b>"+(h.d?" · "+esc(h.d):"")+(h.r?" · "+"★".repeat(h.r):"")+"</div>"}).join(""):"Пока пусто"}renderHist();
+function watch(id){curId=id;if(unsubO)unsubO();unsubO=fs.collection("orders").doc(id).onSnapshot(function(s){if(s.exists){cur=s.data();showOrder(cur)}})}
+$("go").onclick=function(){var d=calc(),ref=fs.collection("orders").doc();
+ var o={from:PLACES[$("from").value][0],to:PLACES[$("to").value][0],price:fare(TAR[tar],d),tariff:TAR[tar].n,pay:$("pay").value,status:"searching",pid:uid,pphone:phoneNum,created:Date.now(),driver:null};
+ rate=0;stars();cur=o;showOrder(o);save("activeOrder",ref.id);
+ ref.set(o).then(function(){watch(ref.id)}).catch(function(e){alert("Не удалось создать заказ: "+(e.code||e.message));endOrder()})};
+$("pCancel").onclick=function(){if(curId)fs.collection("orders").doc(curId).update({status:"cancelled"})};
+$("pFin").onclick=function(){if(cur&&cur.status==="done"){hist.unshift({f:cur.from,t:cur.to,p:cur.price,d:cur.driver&&cur.driver.name,r:rate,w:new Date().toLocaleDateString("ru-RU")});hist=hist.slice(0,20);save("taxiHist",JSON.stringify(hist));renderHist()}endOrder()};
+function endOrder(){if(unsubO){unsubO();unsubO=null}cur=null;curId=null;save("activeOrder","");$("pOrder").classList.add("hid");$("pForm").classList.remove("hid")}
+function restore(){var id=load("activeOrder");if(id&&!curId)watch(id);["n","c","pl"].forEach(function(k){$(k).value=load("drv_"+k)})}
+
+["n","c","pl"].forEach(function(k){$(k).oninput=function(){save("drv_"+k,$(k).value)}});
+function drv(){return{name:$("n").value.trim(),car:$("c").value.trim(),plate:$("pl").value.trim(),phone:phoneNum,id:uid}}
+$("online").onclick=function(){var d=drv();if(!d.name||!d.car||!d.plate){alert("Заполните имя, машину и госномер");return}
+ $("dProf").classList.add("hid");$("dList").classList.remove("hid");if(unsubL)unsubL();
+ unsubL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){
+  var now=Date.now(),h="";s.docs.forEach(function(x){var o=x.data();if(now-o.created>600000||o.pid===uid)return;
+   h+='<div class="ord"><b>'+esc(o.from)+" → "+esc(o.to)+"</b><br>"+esc(o.price)+" сом · "+esc(o.tariff)+" · "+esc(o.pay)+'<button class="btn" data-id="'+esc(x.id)+'">Принять заказ</button></div>'});
+  $("orders").innerHTML=h||"Ждём заказы…";
+  document.querySelectorAll("#orders button").forEach(function(b){b.onclick=function(){accept(b.dataset.id)}})},function(e){$("orders").textContent="Ошибка: "+(e.code||e.message)})};
+$("offline").onclick=function(){if(unsubL){unsubL();unsubL=null}$("dList").classList.add("hid");$("dProf").classList.remove("hid")};
+function accept(id){var ref=fs.collection("orders").doc(id);
+ fs.runTransaction(function(t){return t.get(ref).then(function(s){if(!s.exists||s.data().status!=="searching")throw new Error("taken");t.update(ref,{status:"accepted",driver:drv()})})})
+ .then(function(){myId=id;if(unsubL){unsubL();unsubL=null}$("dList").classList.add("hid");$("dAct").classList.remove("hid");
+  unsubM=ref.onSnapshot(function(x){if(x.exists)drvView(x.data())})})
+ .catch(function(){alert("Заказ уже занят другим водителем")})}
+function drvView(o){var N={accepted:["Едете к пассажиру","Я на месте","arrived"],arrived:["Ждёте пассажира","Начать поездку","riding"],riding:["Поездка идёт","Завершить поездку","done"]};
+ $("aR").textContent=o.from+" → "+o.to;$("aP").textContent=o.price+" сом";
+ if(N[o.status]){$("aT").textContent=N[o.status][0];$("aB").textContent=N[o.status][1];$("aB").dataset.n=N[o.status][2];$("aC").classList.toggle("hid",o.status==="riding")}
+ else{$("aT").textContent=o.status==="done"?"Поездка завершена ✔":"Заказ отменён";$("aB").textContent="К списку заказов";$("aB").dataset.n="";$("aC").classList.add("hid")}}
+$("aB").onclick=function(){var n=$("aB").dataset.n;if(n)fs.collection("orders").doc(myId).update({status:n});else{if(unsubM){unsubM();unsubM=null}$("dAct").classList.add("hid");$("online").onclick()}};
+$("aC").onclick=function(){fs.collection("orders").doc(myId).update({status:"cancelled"})};
+function stopAll(){[unsubO,unsubL,unsubM].forEach(function(u){if(u)u()});unsubO=unsubL=unsubM=null;cur=null;curId=null}
+</script>
+</body>
+</html>
