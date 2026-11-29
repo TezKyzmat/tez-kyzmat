@@ -6,55 +6,71 @@
 <title>Tez Kyzmat</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#fff;--tx:#14181f;--mut:#6b7280;--ac:#fc0;--ln:#e5e7eb;--sh:#f3f4f6}
-@media (prefers-color-scheme:dark){:root{--bg:#181c24;--tx:#f3f4f6;--mut:#9aa3b2;--ln:#2a303b;--sh:#222834}}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#fff;--tx:#14181f;--mut:#7a8190;--ac:#fc0;--ln:#ececf0;--sh:#f3f4f7;--ok:#22a45d}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1f27;--tx:#f3f4f6;--mut:#9aa3b2;--ln:#2c323d;--sh:#252b36}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 #map{position:fixed;inset:0}
 .hid{display:none!important}
-.em{font-size:28px;line-height:30px;text-align:center}
-#pin{position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);font-size:38px;z-index:900;pointer-events:none}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
-#menuBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:1000;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#menu{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:1000;background:var(--bg);border-radius:16px;padding:14px;max-height:70vh;overflow:auto;box-shadow:0 4px 20px rgba(0,0,0,.3)}
-#srch,#login{position:fixed;inset:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) 14px 14px;overflow:auto}
+.em{font-size:30px;line-height:30px;text-align:center}
+#pin{position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);z-index:900;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+#bub{background:#14181f;color:#fff;border-radius:18px;padding:8px 14px;font-size:14px;font-weight:600;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#dot{width:20px;height:20px;border-radius:50%;background:var(--ac);border:6px solid #14181f;margin-top:6px;box-sizing:content-box}
+#stem{width:3px;height:12px;background:#14181f}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.22)}
+#sheet:before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--ln);margin:8px auto 0}
+#sb{padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;animation:up .25s}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.rb{position:absolute;right:14px;top:-58px;width:46px;height:46px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#menuBtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#menu{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:1100;background:var(--bg);border-radius:20px;padding:16px;max-height:72vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#srch,#login{position:fixed;inset:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px;overflow:auto}
 #srch{z-index:2000}#login{z-index:3000}
-input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--ln);background:var(--sh);color:var(--tx);font:inherit;margin:4px 0}
-.inp{background:var(--sh);border-radius:14px;padding:14px;margin:8px 0;color:var(--mut)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.chip{flex:none;border:0;background:var(--sh);color:var(--tx);border-radius:20px;padding:9px 14px;font:inherit;font-size:14px}
-.btn{width:100%;padding:15px;border:0;border-radius:14px;background:var(--ac);color:#14181f;font-size:17px;font-weight:700;margin-top:8px}
-.btn.sec{background:var(--sh);color:var(--tx);font-weight:500}
+input,select{width:100%;padding:14px;border-radius:14px;border:2px solid transparent;background:var(--sh);color:var(--tx);font:inherit;margin:5px 0;outline:0}
+input:focus{border-color:var(--ac)}
+.to{display:flex;align-items:center;gap:10px;background:var(--sh);border-radius:16px;padding:15px;margin:10px 0;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+.chip{flex:none;border:0;background:var(--sh);color:var(--tx);border-radius:20px;padding:10px 15px;font:inherit;font-size:14px;font-weight:500}
+.btn{width:100%;padding:16px;border:0;border-radius:16px;background:var(--ac);color:#14181f;font-size:17px;font-weight:700;margin-top:10px}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--sh);color:var(--tx);font-weight:600}
+.btn.ok{background:var(--ok);color:#fff}
 .btn:disabled{opacity:.5}
-.row{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
-.mut{color:var(--mut)}
-.tar{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
-.t{flex:none;min-width:104px;border:2px solid transparent;background:var(--sh);color:var(--tx);border-radius:14px;padding:10px;font:inherit;text-align:left}
-.t.on{border-color:var(--ac)}.t b{display:block}.t span{color:var(--mut);font-size:14px}
-.res{padding:14px 0;border-bottom:1px solid var(--ln)}
-.plate{border:2px solid var(--tx);border-radius:6px;padding:0 8px;font-weight:700}
-.spin{width:30px;height:30px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:s 1s linear infinite;margin:10px auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.tar{display:flex;gap:10px;overflow-x:auto;margin:12px 0;padding:2px}
+.t{flex:none;width:118px;border:2px solid transparent;background:var(--sh);color:var(--tx);border-radius:18px;padding:12px;font:inherit;text-align:left}
+.t.on{border-color:var(--ac);background:rgba(255,204,0,.14)}
+.t i{font-style:normal;font-size:30px;display:block}.t b{display:block;margin-top:2px}.t span{color:var(--mut);font-size:13px}
+.res{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--ln)}
+.ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sh);display:flex;align-items:center;justify-content:center}
+.res b{display:block}
+.plate{border:2px solid var(--tx);border-radius:7px;padding:0 9px;font-weight:700;letter-spacing:1px}
+.av{width:52px;height:52px;border-radius:50%;background:var(--ac);color:#14181f;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none}
+.call{width:46px;height:46px;border-radius:50%;background:var(--ok);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px}
+.steps{display:flex;gap:6px;margin:10px 0}.steps i{flex:1;height:5px;border-radius:3px;background:var(--ln)}.steps i.on{background:var(--ac)}
+.spin{width:32px;height:32px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:s 1s linear infinite;margin:12px auto}
 @keyframes s{to{transform:rotate(360deg)}}
-.st span{font-size:34px;color:var(--ln)}.st span.on{color:var(--ac)}
+.st span{font-size:38px;color:var(--ln)}.st span.on{color:var(--ac)}
 .err{color:#dc2626;font-size:14px;min-height:20px}
 .tabs{display:flex;gap:8px}.tabs .btn{margin:0}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="pin" class="hid">📍</div>
+<div id="pin" class="hid"><div id="bub">Определяем адрес…</div><div id="dot"></div><div id="stem"></div></div>
 <button id="menuBtn" class="hid">☰</button>
 <div id="menu" class="hid"></div>
-<div id="sheet" class="hid"></div>
+<div id="sheet" class="hid"><button class="rb" id="loc">◎</button><div id="sb"></div></div>
 
 <div id="srch" class="hid">
- <div class="row"><b>Куда поедем?</b><button class="chip" id="qx">Закрыть</button></div>
- <input id="q" placeholder="Адрес или место в Кыргызстане">
+ <div class="row"><button class="chip" id="qx">←</button><b style="font-size:18px">Куда поедем?</b><span></span></div>
+ <input id="q" placeholder="Улица, дом или место" autocomplete="off">
  <div id="sr"></div>
 </div>
 
 <div id="login">
- <h2 style="margin:6px 0 12px">🚕 Tez Kyzmat</h2>
+ <h2 style="margin:8px 0 14px;font-size:26px">🚕 Tez Kyzmat</h2>
  <div class="tabs"><button class="btn" id="lmE">E-mail</button><button class="btn sec" id="lmP">Телефон</button></div>
  <div id="lE">
   <input id="email" type="email" inputmode="email" placeholder="Почта" autocomplete="email">
@@ -82,22 +98,22 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
-function sheet(h){$("sheet").innerHTML=h;$("sheet").classList.remove("hid")}
+function sheet(h){$("sb").innerHTML=h;$("sheet").classList.remove("hid")}
 
 var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["Bishkek Park",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836]];
-var TAR=[{n:"Эконом",b:60,k:17,m:1},{n:"Комфорт",b:90,k:23,m:1.15},{n:"Бизнес",b:150,k:34,m:1.3}];
+var TAR=[{n:"Эконом",e:"🚗",b:60,k:17,m:1},{n:"Комфорт",e:"🚘",b:90,k:23,m:1.15},{n:"Бизнес",e:"🚙",b:150,k:34,m:1.3}];
 function fare(t,k){return Math.max(100,Math.round((t.b+t.k*k)*t.m/10)*10)}
 function hav(a,b){var r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)*Math.sin(dl/2);return 12742*Math.asin(Math.sqrt(x))}
 
-/* ---------- карта ---------- */
-var map=L.map("map",{zoomControl:false}).setView([42.8746,74.5698],14);
+var map=L.map("map",{zoomControl:false}).setView([42.8746,74.5698],15);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 var mk={},line=null;
 function put(k,ll,e){if(mk[k])map.removeLayer(mk[k]);mk[k]=L.marker(ll,{icon:L.divIcon({html:e,className:"em",iconSize:[30,30],iconAnchor:[15,28]})}).addTo(map)}
 function clearMap(){["a","b","d"].forEach(function(k){if(mk[k]){map.removeLayer(mk[k]);mk[k]=null}});if(line){map.removeLayer(line);line=null}}
-function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],16)},function(){},{timeout:8000})}
+function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],17)},function(){alert("Разрешите доступ к геолокации в настройках Safari")},{timeout:8000})}
+$("loc").onclick=locate;
 
-/* ---------- вход ---------- */
+/* ---- вход ---- */
 var uid=null,contact="",role="p",rcv=null,conf=null;
 function lerr(m){$("lerr").textContent=m||""}
 $("lmE").onclick=function(){$("lmE").className="btn";$("lmP").className="btn sec";$("lE").classList.remove("hid");$("lP").classList.add("hid");lerr()};
@@ -114,75 +130,90 @@ $("sendCode").onclick=function(){var p=$("phone").value.replace(/[\s()-]/g,"");
  auth.signInWithPhoneNumber(p,rcv).then(function(c){conf=c;$("codeBox").classList.remove("hid");$("sendCode").disabled=false})
  .catch(function(e){$("sendCode").disabled=false;lerr("Не удалось отправить SMS: "+(e.code||e.message));try{rcv.clear()}catch(x){}rcv=null})};
 $("confirm").onclick=function(){if(conf)conf.confirm($("code").value.trim()).catch(function(){lerr("Неверный код")})};
-
 auth.onAuthStateChanged(function(u){
  if(u){uid=u.uid;contact=u.phoneNumber||u.email||"";$("login").classList.add("hid");$("menuBtn").classList.remove("hid");map.invalidateSize();setRole("p")}
  else{uid=null;stopAll();$("login").classList.remove("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid")}});
 
-/* ---------- меню ---------- */
+/* ---- меню ---- */
 var hist=[];try{hist=JSON.parse(load("taxiHist")||"[]")}catch(e){}
 $("menuBtn").onclick=function(){var m=$("menu");if(!m.classList.contains("hid")){m.classList.add("hid");return}
- m.innerHTML='<div class="mut" style="font-size:13px">'+esc(contact)+'</div><button class="btn" id="mR">'+(role==="p"?"🚕 Стать водителем (режим водителя)":"🙋 Режим пассажира")+'</button><b style="display:block;margin-top:14px">История поездок</b>'+(hist.length?hist.map(function(h){return'<div class="res">'+esc(h.w)+" · "+esc(h.f)+" → "+esc(h.t)+"<br><b>"+esc(h.p)+" сом</b>"+(h.r?" · "+"★".repeat(h.r):"")+"</div>"}).join(""):'<div class="mut">Пока пусто</div>')+'<button class="btn sec" id="mO">Выйти из аккаунта</button>';
+ m.innerHTML='<div class="mut sm">'+esc(contact)+'</div><button class="btn" id="mR">'+(role==="p"?"🚕 Режим водителя":"🙋 Режим пассажира")+'</button><b style="display:block;margin:16px 0 4px">История поездок</b>'+(hist.length?hist.map(function(h){return'<div class="res"><div class="ic">🕘</div><div><b>'+esc(h.f)+" → "+esc(h.t)+'</b><span class="mut sm">'+esc(h.w)+" · "+esc(h.p)+" сом"+(h.r?" · "+"★".repeat(h.r):"")+"</span></div></div>"}).join(""):'<div class="mut">Пока пусто</div>')+'<button class="btn sec" id="mO">Выйти из аккаунта</button>';
  m.classList.remove("hid");
  $("mR").onclick=function(){m.classList.add("hid");setRole(role==="p"?"d":"p")};
  $("mO").onclick=function(){m.classList.add("hid");auth.signOut()}};
 
-/* ---------- пассажир ---------- */
-var P={lat:42.8746,lng:74.5698,label:""},D=null,R=null,tar=0,cur=null,curId=null,uO=null,rate=0,lastSt="",state="idle",rt;
-function rev(lat,lng,cb){clearTimeout(rt);rt=setTimeout(function(){fetch("https://nominatim.openstreetmap.org/reverse?format=json&accept-language=ru&zoom=18&lat="+lat+"&lon="+lng).then(function(r){return r.json()}).then(function(d){var a=d.address||{};cb(a.road?a.road+(a.house_number?", "+a.house_number:""):((d.display_name||"").split(",").slice(0,2).join(",")||"Точка на карте"))}).catch(function(){cb("Точка на карте")})},500)}
-map.on("moveend",function(){if(state!=="idle"||role!=="p")return;var c=map.getCenter();P.lat=c.lat;P.lng=c.lng;rev(c.lat,c.lng,function(l){P.label=l;var e=$("fromLbl");if(e)e.textContent=l})});
+/* ---- адреса ---- */
+function fmtRev(d){var a=d.address||{},st=a.road?a.road+(a.house_number?", "+a.house_number:""):"";
+ if(a.house_number&&st)return st;if(d.name&&d.name!==a.road)return d.name;return st||a.suburb||a.neighbourhood||a.city||"Точка на карте"}
+var rt;function rev(lat,lng,cb){clearTimeout(rt);rt=setTimeout(function(){fetch("https://nominatim.openstreetmap.org/reverse?format=json&accept-language=ru&zoom=18&addressdetails=1&lat="+lat+"&lon="+lng).then(function(r){return r.json()}).then(function(d){cb(fmtRev(d))}).catch(function(){cb("Точка на карте")})},600)}
+function ph(f){var p=f.properties||{},st=p.street?p.street+(p.housenumber?", "+p.housenumber:""):"";
+ return{t:p.name||st||p.city||"Место",s:[p.name&&st?st:"",p.district,p.city||p.state].filter(Boolean).join(", "),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],kg:p.countrycode==="KG"}}
+function nm(x){var a=x.address||{},st=a.road?a.road+(a.house_number?", "+a.house_number:""):"";
+ return{t:x.name||st||(x.display_name||"").split(",")[0],s:[x.name&&st?st:"",a.suburb||a.city_district,a.city||a.town||a.village].filter(Boolean).join(", "),lat:+x.lat,lng:+x.lon,kg:true}}
+function search(q,cb){
+ fetch("https://photon.komoot.io/api/?limit=12&lat=42.8746&lon=74.5698&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){
+  var a=(d.features||[]).map(ph).filter(function(x){return x.kg});if(a.length)cb(a);else throw 0}).catch(function(){
+  fetch("https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&accept-language=ru&countrycodes=kg&viewbox=74.35,43.05,74.85,42.7&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){cb(a.map(nm))}).catch(function(){cb(null)})})}
 
-function idle(){state="idle";clearMap();$("pin").classList.remove("hid");lastSt="";
- sheet('<div class="mut" style="font-size:13px">Откуда</div><b id="fromLbl">'+esc(P.label||"Определяем адрес…")+'</b><div class="inp" id="toBtn">🔎 Куда поедем?</div><div class="chips">'+PLACES.map(function(p,i){return'<button class="chip" data-i="'+i+'">'+esc(p[0])+'</button>'}).join("")+'</div>');
- $("toBtn").onclick=function(){$("srch").classList.remove("hid");$("q").value="";$("sr").innerHTML="";$("q").focus()};
+/* ---- пассажир ---- */
+var P={lat:42.8746,lng:74.5698,label:""},D=null,R=null,tar=0,cur=null,curId=null,uO=null,rate=0,lastSt="",state="idle";
+function setFrom(l){P.label=l;$("bub").textContent=l;var e=$("fromLbl");if(e)e.textContent=l}
+map.on("movestart",function(){if(state==="idle"&&role==="p")$("bub").textContent="…"});
+map.on("moveend",function(){if(state!=="idle"||role!=="p")return;var c=map.getCenter();P.lat=c.lat;P.lng=c.lng;rev(c.lat,c.lng,setFrom)});
+function idle(){state="idle";clearMap();lastSt="";$("pin").classList.remove("hid");
+ sheet('<div class="mut sm">Откуда</div><b id="fromLbl" style="font-size:18px">'+esc(P.label||"Определяем адрес…")+'</b><div class="to" id="toBtn">🔎 Куда поедем?</div><div class="chips">'+PLACES.map(function(p,i){return'<button class="chip" data-i="'+i+'">'+esc(p[0])+'</button>'}).join("")+'</div>');
+ $("toBtn").onclick=openSearch;
  document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){var p=PLACES[b.dataset.i];setDest(p[1],p[2],p[0])}});
- var c=map.getCenter();P.lat=c.lat;P.lng=c.lng;rev(c.lat,c.lng,function(l){P.label=l;var e=$("fromLbl");if(e)e.textContent=l})}
+ var c=map.getCenter();P.lat=c.lat;P.lng=c.lng;rev(c.lat,c.lng,setFrom)}
+function showRes(a){$("sr").innerHTML=a.map(function(x,i){return'<div class="res" data-i="'+i+'"><div class="ic">📍</div><div><b>'+esc(x.t)+'</b><span class="mut sm">'+esc(x.s)+"</span></div></div>"}).join("")||'<div class="mut" style="padding:14px 0">Ничего не найдено. Попробуйте название улицы или места.</div>';
+ document.querySelectorAll("#sr .res").forEach(function(e){e.onclick=function(){var x=a[e.dataset.i];$("srch").classList.add("hid");setDest(x.lat,x.lng,x.t+(x.s?", "+x.s.split(",")[0]:""))}})}
+function openSearch(){$("srch").classList.remove("hid");$("q").value="";showRes(PLACES.map(function(p){return{t:p[0],s:"Бишкек",lat:p[1],lng:p[2]}}));$("q").focus()}
 $("qx").onclick=function(){$("srch").classList.add("hid")};
-var st;$("q").oninput=function(){clearTimeout(st);var q=$("q").value.trim();if(q.length<3){$("sr").innerHTML="";return}
- st=setTimeout(function(){fetch("https://nominatim.openstreetmap.org/search?format=json&limit=7&accept-language=ru&countrycodes=kg&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){
-  $("sr").innerHTML=a.length?a.map(function(x,i){return'<div class="res" data-i="'+i+'">'+esc(x.display_name.split(",").slice(0,3).join(","))+"</div>"}).join(""):'<div class="mut">Ничего не найдено</div>';
-  document.querySelectorAll(".res").forEach(function(e){e.onclick=function(){var x=a[e.dataset.i];$("srch").classList.add("hid");setDest(+x.lat,+x.lon,x.display_name.split(",").slice(0,2).join(","))}})}).catch(function(){$("sr").innerHTML='<div class="mut">Ошибка поиска</div>'})},600)};
+var st;$("q").oninput=function(){clearTimeout(st);var q=$("q").value.trim();if(q.length<2)return;
+ st=setTimeout(function(){search(q,function(a){if(a===null)$("sr").innerHTML='<div class="mut" style="padding:14px 0">Ошибка поиска, проверьте интернет</div>';else showRes(a)})},450)};
 
 function setDest(lat,lng,label){D={lat:lat,lng:lng,label:label};state="tariff";$("pin").classList.add("hid");clearMap();put("a",[P.lat,P.lng],"📍");put("b",[lat,lng],"🏁");
- sheet('<div class="mut">Считаем маршрут…</div>');
+ sheet('<div class="spin"></div><div class="mut" style="text-align:center">Строим маршрут…</div>');
  fetch("https://router.project-osrm.org/route/v1/driving/"+P.lng+","+P.lat+";"+lng+","+lat+"?overview=full&geometries=geojson").then(function(r){return r.json()}).then(function(d){var r=d.routes[0];R={km:r.distance/1000,min:Math.max(3,Math.round(r.duration/60)),pts:r.geometry.coordinates.map(function(c){return[c[1],c[0]]})};tariff()})
  .catch(function(){var k=hav([P.lat,P.lng],[lat,lng])*1.3;R={km:k,min:Math.max(3,Math.round(k/.45)),pts:[[P.lat,P.lng],[lat,lng]]};tariff()})}
-function tariff(){if(line)map.removeLayer(line);line=L.polyline(R.pts,{color:"#14181f",weight:5}).addTo(map);map.fitBounds(line.getBounds(),{paddingTopLeft:[30,70],paddingBottomRight:[30,340]});
- sheet('<div class="row"><b>'+esc(P.label)+'</b><b>→</b><b>'+esc(D.label)+'</b></div><div class="mut">'+R.km.toFixed(1)+' км · ≈'+R.min+' мин</div><div class="tar">'+TAR.map(function(t,i){return'<button class="t'+(i===tar?" on":"")+'" data-i="'+i+'"><b>'+t.n+'</b><span>'+fare(t,R.km)+' сом</span></button>'}).join("")+'</div><select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><button class="btn" id="go">Заказать</button><button class="btn sec" id="back">Назад</button>');
- document.querySelectorAll(".t").forEach(function(b){b.onclick=function(){tar=+b.dataset.i;var p=$("pay").value;tariff();$("pay").value=p}});
+function tariff(){if(line)map.removeLayer(line);line=L.polyline(R.pts,{color:"#14181f",weight:5}).addTo(map);map.fitBounds(line.getBounds(),{paddingTopLeft:[30,80],paddingBottomRight:[30,360]});
+ var pay=$("pay")?$("pay").value:"Наличные";
+ sheet('<div class="row"><div><div class="mut sm">Откуда</div><b>'+esc(P.label)+'</b></div></div><div class="row"><div><div class="mut sm">Куда</div><b>'+esc(D.label)+'</b></div><span class="mut sm">'+R.km.toFixed(1)+" км · "+R.min+' мин</span></div><div class="tar">'+TAR.map(function(t,i){return'<button class="t'+(i===tar?" on":"")+'" data-i="'+i+'"><i>'+t.e+'</i><b>'+t.n+'</b><span>'+fare(t,R.km)+' сом</span></button>'}).join("")+'</div><select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><button class="btn" id="go">Заказать · '+fare(TAR[tar],R.km)+' сом</button><button class="btn sec" id="back">Изменить маршрут</button>');
+ $("pay").value=pay;
+ document.querySelectorAll(".t").forEach(function(b){b.onclick=function(){tar=+b.dataset.i;tariff()}});
  $("back").onclick=idle;
  $("go").onclick=function(){var ref=fs.collection("orders").doc();
   var o={from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:fare(TAR[tar],R.km),tariff:TAR[tar].n,pay:$("pay").value,status:"searching",pid:uid,pcontact:contact,created:Date.now(),driver:null,dpos:null};
   cur=o;rate=0;render(o);ref.set(o).then(function(){watch(ref.id)}).catch(function(e){alert("Не удалось создать заказ: "+(e.code||e.message));idle()})}}
-var TXT={searching:"Ищем водителя…",accepted:"Водитель едет к вам",arrived:"Водитель на месте",riding:"Вы в пути",done:"Поездка завершена",cancelled:"Заказ отменён"};
+var TXT={searching:"Ищем водителя…",accepted:"Водитель едет к вам",arrived:"Водитель на месте",riding:"Вы в пути",done:"Поездка завершена",cancelled:"Заказ отменён"},ORD=["accepted","arrived","riding","done"];
 function watch(id){curId=id;save("activeOrder",id);if(uO)uO();uO=fs.collection("orders").doc(id).onSnapshot(function(s){if(s.exists&&role==="p"){cur=s.data();render(cur)}})}
 function render(o){state="ride";$("pin").classList.add("hid");put("a",o.fl,"📍");put("b",o.tl,"🏁");if(o.dpos)put("d",o.dpos,"🚕");
- var end=o.status==="done"||o.status==="cancelled",dr=o.driver&&o.status!=="searching"&&o.status!=="cancelled";
- sheet('<b style="font-size:19px">'+(TXT[o.status]||"")+"</b>"+(o.status==="searching"?'<div class="spin"></div>':"")+
-  (dr?'<div class="row"><span>'+esc(o.driver.name)+'</span><span class="plate">'+esc(o.driver.plate)+'</span></div><div class="row"><span class="mut">'+esc(o.driver.car)+'</span><a style="color:var(--tx)" href="tel:'+String(o.driver.phone).replace(/[^+\d]/g,"")+'">'+esc(o.driver.phone)+"</a></div>":"")+
-  '<div class="row"><span class="mut">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+o.price+" сом</b></div>"+
-  (o.status==="done"?'<div class="st" id="st" style="text-align:center"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>':"")+
+ var end=o.status==="done"||o.status==="cancelled",dr=o.driver&&o.status!=="searching"&&o.status!=="cancelled",ix=ORD.indexOf(o.status);
+ sheet('<b style="font-size:21px">'+(TXT[o.status]||"")+"</b>"+(o.status==="searching"?'<div class="spin"></div>':'<div class="steps">'+ORD.map(function(s,i){return'<i class="'+(i<=ix?"on":"")+'"></i>'}).join("")+"</div>")+
+  (dr?'<div class="row" style="margin:12px 0"><div class="av">'+esc(o.driver.name.charAt(0).toUpperCase())+'</div><div style="flex:1"><b>'+esc(o.driver.name)+'</b><div class="mut sm">'+esc(o.driver.car)+'</div><span class="plate">'+esc(o.driver.plate)+'</span></div><a class="call" href="tel:'+String(o.driver.phone).replace(/[^+\d]/g,"")+'">📞</a></div>':"")+
+  '<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+'</span><b>'+o.price+" сом</b></div>"+
+  (o.status==="done"?'<div class="mut" style="text-align:center">Оцените поездку</div><div class="st" id="st" style="text-align:center"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>':"")+
   (end?'<button class="btn" id="fin">Готово</button>':(o.status==="riding"?"":'<button class="btn sec" id="cx">Отменить заказ</button>')));
- if(lastSt!==o.status){lastSt=o.status;var pts=[o.fl,o.tl];if(o.dpos)pts.push(o.dpos);map.fitBounds(pts,{paddingTopLeft:[40,70],paddingBottomRight:[40,300]})}
+ if(lastSt!==o.status){lastSt=o.status;var pts=[o.fl,o.tl];if(o.dpos)pts.push(o.dpos);map.fitBounds(pts,{paddingTopLeft:[40,80],paddingBottomRight:[40,340]})}
  var cx=$("cx");if(cx)cx.onclick=function(){if(curId)fs.collection("orders").doc(curId).update({status:"cancelled"})};
  document.querySelectorAll("#st span").forEach(function(s,i){s.classList.toggle("on",i<rate);s.onclick=function(){rate=i+1;document.querySelectorAll("#st span").forEach(function(x,j){x.classList.toggle("on",j<rate)})}});
  var f=$("fin");if(f)f.onclick=function(){if(o.status==="done"){hist.unshift({f:o.from,t:o.to,p:o.price,r:rate,w:new Date().toLocaleDateString("ru-RU")});hist=hist.slice(0,20);save("taxiHist",JSON.stringify(hist))}
   if(uO){uO();uO=null}cur=null;curId=null;save("activeOrder","");idle();locate()}}
 
-/* ---------- водитель ---------- */
+/* ---- водитель ---- */
 var uL=null,uM=null,gp=null,my=null,myId=null,lastSend=0;
-function dHome(){state="d";$("pin").classList.add("hid");clearMap();
- sheet('<b>Режим водителя</b><input id="n" placeholder="Имя" value="'+esc(load("drv_n"))+'"><input id="c" placeholder="Машина, цвет" value="'+esc(load("drv_c"))+'"><input id="pl" placeholder="Госномер 01KG 123 ABC" value="'+esc(load("drv_pl"))+'"><input id="ph" type="tel" placeholder="Телефон для связи" value="'+esc(load("drv_ph"))+'"><button class="btn" id="on">Выйти на линию</button>');
- $("on").onclick=function(){var d=drv();["n","c","pl","ph"].forEach(function(k){save("drv_"+k,$(k).value.trim())});if(!d.name||!d.car||!d.plate||!d.phone){alert("Заполните все поля");return}dLine()}}
 function drv(){return{name:$("n").value.trim(),car:$("c").value.trim(),plate:$("pl").value.trim(),phone:$("ph").value.trim(),id:uid}}
+function dHome(){state="d";$("pin").classList.add("hid");clearMap();
+ sheet('<b style="font-size:21px">Режим водителя</b><input id="n" placeholder="Имя" value="'+esc(load("drv_n"))+'"><input id="c" placeholder="Машина, цвет" value="'+esc(load("drv_c"))+'"><input id="pl" placeholder="Госномер 01KG 123 ABC" value="'+esc(load("drv_pl"))+'"><input id="ph" type="tel" placeholder="Телефон для связи" value="'+esc(load("drv_ph"))+'"><button class="btn ok" id="on">Выйти на линию</button>');
+ $("on").onclick=function(){var d=drv();["n","c","pl","ph"].forEach(function(k){save("drv_"+k,$(k).value.trim())});if(!d.name||!d.car||!d.plate||!d.phone){alert("Заполните все поля");return}dLine()}}
 function track(){if(gp!==null||!navigator.geolocation)return;gp=navigator.geolocation.watchPosition(function(p){my=[p.coords.latitude,p.coords.longitude];if(role!=="d")return;if(!myId)put("d",my,"🚕");
  if(myId&&Date.now()-lastSend>5000){lastSend=Date.now();fs.collection("orders").doc(myId).update({dpos:my}).catch(function(){})}},function(){},{enableHighAccuracy:true})}
-function dLine(){track();if(my)map.setView(my,14);
- sheet('<b>Вы на линии</b><div id="ol" class="mut">Ждём заказы…</div><button class="btn sec" id="off">Уйти с линии</button>');
+function dLine(){track();if(my)map.setView(my,15);
+ sheet('<div class="row"><b style="font-size:21px">Вы на линии</b><span style="color:var(--ok)">● онлайн</span></div><div id="ol" class="mut">Ждём заказы…</div><button class="btn sec" id="off">Уйти с линии</button>');
  $("off").onclick=function(){if(uL){uL();uL=null}dHome()};
  if(uL)uL();uL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){var now=Date.now(),h="";
   s.docs.forEach(function(x){var o=x.data();if(now-o.created>600000||o.pid===uid)return;
-   h+='<div class="res"><b>'+esc(o.from)+" → "+esc(o.to)+"</b><br>"+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.price)+" сом · "+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?"<br>До пассажира: "+hav(my,o.fl).toFixed(1)+" км":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять заказ</button></div>'});
+   h+='<div class="res" style="display:block"><b>'+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до пассажира "+hav(my,o.fl).toFixed(1)+" км":"")+'</div><button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.price)+' сом</button></div>'});
   var e=$("ol");if(!e)return;e.innerHTML=h||"Ждём заказы…";
   document.querySelectorAll("#ol button").forEach(function(b){b.onclick=function(){accept(b.dataset.id)}})},function(e){var el=$("ol");if(el)el.textContent="Ошибка: "+(e.code||e.message)})}
 function accept(id){var ref=fs.collection("orders").doc(id);
@@ -190,15 +221,14 @@ function accept(id){var ref=fs.collection("orders").doc(id);
  .then(function(){myId=id;if(uL){uL();uL=null}if(uM)uM();uM=ref.onSnapshot(function(x){if(x.exists&&role==="d")dAct(x.data())})})
  .catch(function(){alert("Заказ уже занят")})}
 function dAct(o){clearMap();put("a",o.fl,"📍");put("b",o.tl,"🏁");if(my)put("d",my,"🚕");
- var N={accepted:["Едете к пассажиру","Я на месте","arrived"],arrived:["Ждёте пассажира","Начать поездку","riding"],riding:["Поездка идёт","Завершить поездку","done"]},n=N[o.status],tgt=o.status==="riding"?o.tl:o.fl;
- sheet('<b style="font-size:19px">'+(n?n[0]:(o.status==="done"?"Поездка завершена ✔":"Заказ отменён"))+'</b><div class="row"><span class="mut">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+o.price+' сом</b></div><div class="mut">Пассажир: '+esc(o.pcontact)+"</div>"+
-  (n?'<a class="btn sec" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+Number(tgt[0])+","+Number(tgt[1])+'">🧭 Проложить маршрут</a><button class="btn" id="nx">'+n[1]+"</button>"+(o.status==="riding"?"":'<button class="btn sec" id="dc">Отменить заказ</button>'):'<button class="btn" id="bk">К списку заказов</button>'));
- map.fitBounds([o.fl,o.tl],{paddingTopLeft:[40,70],paddingBottomRight:[40,320]});
+ var N={accepted:["Едете к пассажиру","Я на месте","arrived"],arrived:["Ждёте пассажира","Начать поездку","riding"],riding:["Поездка идёт","Завершить поездку","done"]},n=N[o.status],tgt=o.status==="riding"?o.tl:o.fl,ix=ORD.indexOf(o.status);
+ sheet('<b style="font-size:21px">'+(n?n[0]:(o.status==="done"?"Поездка завершена ✔":"Заказ отменён"))+'</b><div class="steps">'+ORD.map(function(s,i){return'<i class="'+(i<=ix?"on":"")+'"></i>'}).join("")+'</div><div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+o.price+' сом</b></div><div class="mut sm">Пассажир: '+esc(o.pcontact)+"</div>"+
+  (n?'<a class="btn sec" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+Number(tgt[0])+","+Number(tgt[1])+'">🧭 Проложить маршрут</a><button class="btn ok" id="nx">'+n[1]+"</button>"+(o.status==="riding"?"":'<button class="btn sec" id="dc">Отменить заказ</button>'):'<button class="btn" id="bk">К списку заказов</button>'));
+ map.fitBounds([o.fl,o.tl],{paddingTopLeft:[40,80],paddingBottomRight:[40,340]});
  var nx=$("nx");if(nx)nx.onclick=function(){fs.collection("orders").doc(myId).update({status:n[2]})};
  var dc=$("dc");if(dc)dc.onclick=function(){fs.collection("orders").doc(myId).update({status:"cancelled"})};
  var bk=$("bk");if(bk)bk.onclick=function(){if(uM){uM();uM=null}myId=null;clearMap();dLine()}}
 
-/* ---------- роли ---------- */
 function stopAll(){[uO,uL,uM].forEach(function(u){if(u)u()});uO=uL=uM=null;cur=null;curId=null;myId=null;if(gp!==null){navigator.geolocation.clearWatch(gp);gp=null}clearMap();role="p"}
 function setRole(r){role=r;clearMap();if(r==="p"){if(uL){uL();uL=null}var id=load("activeOrder");if(id&&!curId)watch(id);else if(curId&&cur)render(cur);else{idle();locate()}}
  else{if(uO){uO();uO=null;curId=null}dHome()}}
