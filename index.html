@@ -60,6 +60,7 @@ input:focus{border-color:var(--ac)}
 .tabs{display:flex;gap:8px}.tabs .btn{margin:0}
 .pic{width:100%;border-radius:12px;margin-top:8px}
 .badge{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--sh)}
+.warn{color:#dc2626;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -185,19 +186,34 @@ function buildMenu(){var m=$("menu"),d=me.drv,h='<div class="mut sm">'+esc(conta
  var c=$("mC");if(c)c.onclick=function(){if(!confirm("Назначить этот аккаунт администратором? Это можно сделать только один раз."))return;
   fs.doc("config/admin").set({uid:uid,email:contact,created:Date.now()}).then(function(){me.adm=true;me.admEx=true;m.classList.add("hid");alert("Готово, вы администратор. Откройте меню → Админ-панель.")}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}}
 
-/* ---------- регистрация водителя ---------- */
-var rg={lic:"",car:""};
-function comp(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=r.result};r.readAsDataURL(file)}
-function regOpen(){var d=me.drv||{};rg={lic:d.lic||"",car:d.carPhoto||""};
- ov("Заявка водителя / курьера",'<div class="sm mut">Заполните данные. Мы проверим документы и одобрим заявку.</div><select id="r_k"><option value="taxi">Водитель такси (авто)</option><option value="courier">Курьер (доставка)</option></select><input id="r_n" placeholder="ФИО" value="'+esc(d.name||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||"")+'"><input id="r_c" placeholder="Машина (марка, цвет) или транспорт курьера" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер (если есть)" value="'+esc(d.plate||"")+'"><div class="box"><b>Фото документа</b><div class="sm mut">Водительское удостоверение или паспорт</div><input id="f1" type="file" accept="image/*"><div id="f1s" class="sm">'+(rg.lic?"✔ загружено":"")+'</div></div><div class="box"><b>Фото автомобиля или ваше фото</b><input id="f2" type="file" accept="image/*"><div id="f2s" class="sm">'+(rg.car?"✔ загружено":"")+'</div></div><div class="err" id="re"></div><button class="btn" id="rs">Отправить на проверку</button>');
+/* ---------- регистрация водителя / курьера ---------- */
+var rg={face:"",lic:"",sts:"",car:""};
+function comp(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=r.result};r.readAsDataURL(file)}
+function photoBox(id,title,hint,key,req){return'<div class="box"><b>'+title+(req?' <span class="warn">*</span>':"")+'</b><div class="sm mut">'+hint+'</div><input id="'+id+'" type="file" accept="image/*"><div id="'+id+'s" class="sm">'+(rg[key]?"✔ загружено":"")+"</div></div>"}
+function bindPhoto(id,key){$(id).onchange=function(){var f=this.files[0];if(!f)return;var s=$(id+"s");s.textContent="Обрабатываем…";comp(f,function(u){rg[key]=u;s.textContent="✔ загружено"})}}
+function kindUI(){var t=$("r_k").value==="taxi";$("bx_sts").classList.toggle("hid",!t);
+ $("car_t").innerHTML=t?'Фото автомобиля <span class="warn">*</span>':"Фото транспорта (необязательно)";
+ $("car_h").textContent=t?"Весь автомобиль сбоку, госномер хорошо виден":"Самокат, велосипед, авто или другой транспорт курьера"}
+function regOpen(){var d=me.drv||{};rg={face:d.face||"",lic:d.lic||"",sts:d.sts||"",car:d.carPhoto||""};
+ ov("Заявка водителя / курьера",'<div class="sm mut">Заполните данные и загрузите фото. Звёздочкой отмечены обязательные поля. Заявку проверит администратор.</div>'+
+  '<select id="r_k"><option value="taxi">Водитель такси (авто)</option><option value="courier">Курьер (доставка)</option></select>'+
+  '<input id="r_n" placeholder="ФИО" value="'+esc(d.name||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||"")+'"><input id="r_c" placeholder="Машина (марка, модель, цвет) или транспорт" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер" value="'+esc(d.plate||"")+'">'+
+  photoBox("f_face","Ваше фото с лица (селфи)","Лицо хорошо видно, без очков и головного убора, при дневном свете","face",true)+
+  photoBox("f_lic","Водительские права или паспорт","Фото лицевой стороны, все данные читаются","lic",true)+
+  '<div id="bx_sts">'+photoBox("f_sts","Техпаспорт или свидетельство о регистрации авто","Обе стороны, все данные читаются","sts",true)+"</div>"+
+  '<div class="box"><b id="car_t"></b><div class="sm mut" id="car_h"></div><input id="f_car" type="file" accept="image/*"><div id="f_cars" class="sm">'+(rg.car?"✔ загружено":"")+"</div></div>"+
+  '<div class="err" id="re"></div><button class="btn" id="rs">Отправить на проверку</button>');
  if(d.kind)$("r_k").value=d.kind;
- $("f1").onchange=function(){var f=this.files[0];if(f){$("f1s").textContent="Обрабатываем…";comp(f,function(u){rg.lic=u;$("f1s").textContent="✔ загружено"})}};
- $("f2").onchange=function(){var f=this.files[0];if(f){$("f2s").textContent="Обрабатываем…";comp(f,function(u){rg.car=u;$("f2s").textContent="✔ загружено"})}};
- $("rs").onclick=function(){var n=$("r_n").value.trim(),p=$("r_p").value.trim(),c=$("r_c").value.trim();
-  if(!n||!p||!c||!rg.lic||!rg.car){$("re").textContent="Заполните все поля и загрузите оба фото";return}
-  var doc={name:n,phone:p,kind:$("r_k").value,car:c,plate:$("r_l").value.trim(),lic:rg.lic,carPhoto:rg.car,status:"pending",note:"",email:contact,created:Date.now()};
+ $("r_k").onchange=kindUI;kindUI();
+ bindPhoto("f_face","face");bindPhoto("f_lic","lic");bindPhoto("f_sts","sts");bindPhoto("f_car","car");
+ $("rs").onclick=function(){var n=$("r_n").value.trim(),p=$("r_p").value.trim(),c=$("r_c").value.trim(),pl=$("r_l").value.trim(),k=$("r_k").value,t=k==="taxi";
+  if(!n||!p||!c){$("re").textContent="Заполните ФИО, телефон и описание транспорта";return}
+  if(!rg.face){$("re").textContent="Загрузите ваше фото с лица";return}
+  if(!rg.lic){$("re").textContent="Загрузите водительские права или паспорт";return}
+  if(t&&(!pl||!rg.sts||!rg.car)){$("re").textContent="Для такси нужны: госномер, техпаспорт и фото автомобиля";return}
+  var doc={name:n,phone:p,kind:k,car:c,plate:pl,face:rg.face,lic:rg.lic,sts:t?rg.sts:"",carPhoto:rg.car||"",status:"pending",note:"",email:contact,created:Date.now()};
   $("rs").disabled=true;
-  fs.doc("drivers/"+uid).set(doc).then(function(){me.drv=doc;ovClose();alert("Заявка отправлена. После проверки вы получите доступ в меню.")}).catch(function(e){$("rs").disabled=false;$("re").textContent="Ошибка: "+(e.code||e.message)})}}
+  fs.doc("drivers/"+uid).set(doc).then(function(){me.drv=doc;ovClose();alert("Заявка отправлена. После проверки администратором вы получите доступ в меню.")}).catch(function(e){$("rs").disabled=false;$("re").textContent="Ошибка: "+(e.code||e.message)})}}
 
 /* ---------- ресторан владельца ---------- */
 function restForm(){
@@ -226,7 +242,11 @@ var ST={pending:"Ожидают",approved:"Одобрены",rejected:"Откл�
 function admD(){$("ad").innerHTML='<div class="chips">'+Object.keys(ST).map(function(k){return'<button class="chip'+(af===k?" on":"")+'" data-f="'+k+'">'+ST[k]+"</button>"}).join("")+'</div><div id="dl" class="mut">Загрузка…</div>';
  document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){af=b.dataset.f;admD()}});
  fs.collection("drivers").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.status===af)a.push(d)});a.sort(function(x,y){return y.created-x.created});
-  $("dl").className="";$("dl").innerHTML=a.length?a.map(function(d){return'<div class="box"><b>'+esc(d.name)+'</b> <span class="badge">'+(d.kind==="courier"?"курьер":"такси")+'</span><div class="sm mut">'+esc(d.phone)+" · "+esc(d.email)+'</div><div class="sm">'+esc(d.car)+(d.plate?" · "+esc(d.plate):"")+'</div><div class="sm mut">'+new Date(d.created).toLocaleString("ru-RU")+"</div>"+(d.note?'<div class="sm">Причина: '+esc(d.note)+"</div>":"")+img(d.lic,"Документ")+img(d.carPhoto,"Фото")+
+  $("dl").className="";$("dl").innerHTML=a.length?a.map(function(d){
+   var miss=(d.kind!=="courier"&&!d.sts)?'<div class="warn">⚠ Нет техпаспорта</div>':"";
+   var miss2=(d.kind!=="courier"&&!d.carPhoto)?'<div class="warn">⚠ Нет фото автомобиля</div>':"";
+   return'<div class="box"><b>'+esc(d.name)+'</b> <span class="badge">'+(d.kind==="courier"?"курьер":"такси")+'</span><div class="sm mut">'+esc(d.phone)+" · "+esc(d.email)+'</div><div class="sm">'+esc(d.car)+(d.plate?" · "+esc(d.plate):"")+'</div><div class="sm mut">'+new Date(d.created).toLocaleString("ru-RU")+"</div>"+miss+miss2+(d.note?'<div class="sm">Причина: '+esc(d.note)+"</div>":"")+
+   img(d.face,"Фото с лица")+img(d.lic,"Права / паспорт")+img(d.sts,"Техпаспорт")+img(d.carPhoto,"Фото автомобиля")+
    (d.status==="pending"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">✔ Одобрить</button><button class="btn bad" data-u="'+d.id+'" data-s="rejected">✖ Отклонить</button>':"")+(d.status==="approved"?'<button class="btn bad" data-u="'+d.id+'" data-s="blocked">Заблокировать</button>':"")+(d.status==="rejected"||d.status==="blocked"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">Одобрить</button>':"")+"</div>"}).join(""):'<div class="mut">Пусто</div>';
   document.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){var s=b.dataset.s,note="";if(s==="rejected"||s==="blocked"){note=prompt("Причина (увидит водитель)")||""}
    fs.doc("drivers/"+b.dataset.u).update({status:s,note:note}).then(admD).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}})}).catch(function(e){$("dl").textContent="Ошибка: "+(e.code||e.message)})}
