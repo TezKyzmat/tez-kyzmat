@@ -119,6 +119,7 @@ input:disabled{opacity:.6}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBXs676OH4_G9z_0sjLO46KkFJgTb4RYSs",authDomain:"tez-kyzmat-440ee.firebaseapp.com",projectId:"tez-kyzmat-440ee",storageBucket:"tez-kyzmat-440ee.firebasestorage.app",messagingSenderId:"871607437088",appId:"1:871607437088:web:1a6d4694da04aabb47f945"});
 var auth=firebase.auth(),fs=firebase.firestore();auth.languageCode="ru";
@@ -152,6 +153,18 @@ function clearMap(){["a","b","d"].forEach(function(k){if(mk[k]){map.removeLayer(
 function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],17)},function(){alert("Разрешите доступ к геолокации в настройках браузера")},{timeout:8000})}
 $("loc").onclick=locate;
 
+/* ---------- проверка фото лица ---------- */
+var FMp=null;
+function faceLoad(){if(typeof faceapi==="undefined")return Promise.reject();if(!FMp)FMp=faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/").catch(function(e){FMp=null;throw e});return FMp}
+function faceCheck(url,cb){faceLoad().then(function(){var im=new Image();im.onload=function(){
+ faceapi.detectAllFaces(im,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.5})).then(function(a){
+  if(!a.length)return cb(false,"Лицо не найдено. Сфотографируйте лицо крупно, при хорошем свете");
+  if(a.length>1)return cb(false,"На фото несколько лиц. Нужно только ваше лицо");
+  var b=a[0].box;if(b.width*b.height/(im.width*im.height)<.06)return cb(false,"Лицо слишком маленькое. Поднесите камеру ближе");
+  cb(true)}).catch(function(){cb(false,"Не удалось проверить фото, попробуйте ещё раз")})};im.src=url})
+ .catch(function(){cb(false,"Не удалось загрузить проверку лица. Проверьте интернет и повторите")})}
+function faceUp(f,st,set){set("");st.textContent="Обрабатываем…";comp(f,function(u){st.textContent="Проверяем лицо…";faceCheck(u,function(ok,m){if(ok){set(u);st.textContent="✔ лицо распознано"}else{set("");st.textContent="❌ "+m}})})}
+
 /* ---------- вход и регистрация (только почта) ---------- */
 var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,rest:null,prof:null};
 function lerr(m){$("lerr").textContent=m||""}
@@ -160,7 +173,7 @@ function eerr(e){lerr(EM[e.code]||("Ошибка: "+(e.code||e.message)))}
 $("eIn").onclick=function(){lerr();auth.signInWithEmailAndPassword($("email").value.trim(),$("pw").value).catch(eerr)};
 $("eUp").onclick=function(){lerr();$("regBox").classList.toggle("hid")};
 $("eReset").onclick=function(){var m=$("email").value.trim();if(!m){lerr("Введите почту");return}auth.sendPasswordResetEmail(m).then(function(){lerr("Письмо для сброса отправлено на "+m)}).catch(eerr)};
-$("rf").onchange=function(){var f=this.files[0];if(!f)return;$("rfs").textContent="Обрабатываем…";comp(f,function(u){regFace=u;$("rfs").textContent="✔ фото загружено"})};
+$("rf").onchange=function(){var f=this.files[0];this.value="";if(f)faceUp(f,$("rfs"),function(v){regFace=v})};
 $("rgo").onclick=function(){var em=$("email").value.trim(),pw=$("pw").value;
  if(!em||pw.length<6){lerr("Введите почту и пароль (минимум 6 символов)");return}
  if(!regFace){lerr("Сфотографируйте лицо");return}
@@ -171,7 +184,7 @@ $("rgo").onclick=function(){var em=$("email").value.trim(),pw=$("pw").value;
  .catch(function(e){regBusy=false;$("rgo").disabled=false;eerr(e)})};
 
 /* ---------- экран «Завершите регистрацию» (фото лица) ---------- */
-$("gf").onchange=function(){var f=this.files[0];if(!f)return;$("gfs").textContent="Обрабатываем…";comp(f,function(u){gFace=u;$("gfs").textContent="✔ фото загружено"})};
+$("gf").onchange=function(){var f=this.files[0];this.value="";if(f)faceUp(f,$("gfs"),function(v){gFace=v})};
 $("ggo").onclick=function(){if(!gFace){$("gerr").textContent="Сделайте фото лица";return}
  if(!$("gcons").checked){$("gerr").textContent="Нужно согласие на обработку данных";return}
  $("ggo").disabled=true;
@@ -206,6 +219,7 @@ function profOpen(){var p=me.prof||{},newAv=null,nm=p.name||contact;
   '<div class="sm mut">Телефон указывается при первом заказе</div>'+
   (me.drv&&me.drv.status==="approved"?'<div class="box"><b>'+(me.drv.kind==="courier"?"Курьер":"Водитель")+'</b><div class="sm">'+esc(me.drv.car)+(me.drv.plate?" · "+esc(me.drv.plate):"")+"</div></div>":"")+
   '<div class="err" id="pe2"></div><button class="btn" id="psv">Сохранить</button>');
+ if(me.drv&&me.drv.status==="approved"){var bx=document.querySelector("#ovc .box");if(bx)myStats(function(s){bx.insertAdjacentHTML("beforeend",'<div class="sm" style="margin-top:6px">Рейтинг: <b>'+rtxt(s)+"</b></div>")})}
  $("pav").onchange=function(){var f=this.files[0];if(!f)return;$("pavs").textContent="Обрабатываем…";compAv(f,function(u){newAv=u;$("pavs").textContent="✔ фото готово, нажмите «Сохранить»"})};
  $("psv").onclick=function(){var n=$("pnm").value.trim();if(!n){$("pe2").textContent="Введите имя";return}
   var up={name:n};if(newAv)up.avatar=newAv;
@@ -461,7 +475,7 @@ function render(o){state="ride";$("pin").classList.add("hid");put("a",o.fl,K(o)=
   (end?'<button class="btn" id="fin">Готово</button>':(o.status==="riding"?"":'<button class="btn sec" id="cx">Отменить заказ</button>')));
  if(lastSt!==o.status){lastSt=o.status;var pts=[o.fl,o.tl];if(o.dpos)pts.push(o.dpos);map.fitBounds(pts,{paddingTopLeft:[40,80],paddingBottomRight:[40,380]})}
  var cx=$("cx");if(cx)cx.onclick=function(){if(curId)fs.collection("orders").doc(curId).update({status:"cancelled"}).catch(function(){})};
- document.querySelectorAll("#st span").forEach(function(s,i){s.classList.toggle("on",i<rate);s.onclick=function(){rate=i+1;document.querySelectorAll("#st span").forEach(function(x,j){x.classList.toggle("on",j<rate)})}});
+ document.querySelectorAll("#st span").forEach(function(s,i){s.classList.toggle("on",i<(o.rating||rate));s.onclick=function(){rate=i+1;document.querySelectorAll("#st span").forEach(function(x,j){x.classList.toggle("on",j<rate)});if(curId)fs.collection("orders").doc(curId).update({rating:rate}).catch(function(){})}});
  var f=$("fin");if(f)f.onclick=function(){if(o.status==="done"){hist.unshift({f:o.from,t:o.to,p:o.price,r:rate,w:new Date().toLocaleDateString("ru-RU")});hist=hist.slice(0,20);save("taxiHist",JSON.stringify(hist));if(rate&&curId)fs.collection("orders").doc(curId).update({rating:rate}).catch(function(){})}
   if(uO){uO();uO=null}cur=null;curId=null;save("activeOrder","");home();locate()}}
 
@@ -470,16 +484,19 @@ var uL=null,uM=null,gp=null,my=null,myId=null,lastSend=0;
 function okKind(o){var k=K(o);return me.drv&&me.drv.kind==="courier"?(k==="food"||k==="courier"):k==="taxi"}
 function myStats(cb){fs.collection("orders").where("driver.id","==",uid).get().then(function(q){var t0=new Date().setHours(0,0,0,0),n=0,sum=0,rs=0,rn=0,all=0;
  q.forEach(function(x){var o=x.data();if(o.status!=="done")return;all++;if(o.rating){rs+=o.rating;rn++}if(o.created>=t0){n++;sum+=(o.fee!=null?o.fee:o.price)}});
- cb({n:n,sum:sum,all:all,rating:rn?Math.round(rs/rn*10)/10:0})}).catch(function(){cb({n:0,sum:0,all:0,rating:0})})}
+ cb({n:n,sum:sum,all:all,rc:rn,rating:rn?Math.round(rs/rn*10)/10:0})}).catch(function(){cb({n:0,sum:0,all:0,rc:0,rating:0,err:1})})}
+function rtxt(s){return s.err?"не удалось загрузить":s.rating?"★ "+s.rating+" ("+s.rc+" оц.)":"пока нет оценок"}
 function dHome(){state="d";$("pin").classList.add("hid");clearMap();var d=me.drv;
  sheet('<b style="font-size:21px">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</b><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div><div class="box" id="stat"><span class="mut">Считаем заработок…</span></div><button class="btn ok" id="on">Выйти на линию</button>');
  $("on").onclick=dLine;
- myStats(function(s){var e=$("stat");if(e)e.innerHTML='<div class="row"><span class="mut">Сегодня</span><b>'+s.n+" заказов · "+s.sum+' сом</b></div><div class="row"><span class="mut">Рейтинг</span><b>'+(s.rating?"★ "+s.rating:"пока нет оценок")+'</b></div><div class="row"><span class="mut">Всего заказов</span><b>'+s.all+"</b></div>"})}
+ myStats(function(s){var e=$("stat");if(e)e.innerHTML='<div class="row"><span class="mut">Сегодня</span><b>'+s.n+" заказов · "+s.sum+' сом</b></div><div class="row"><span class="mut">Рейтинг</span><b>'+rtxt(s)+'</b></div><div class="row"><span class="mut">Всего заказов</span><b>'+s.all+"</b></div>"})}
 function track(){if(gp!==null||!navigator.geolocation)return;gp=navigator.geolocation.watchPosition(function(p){my=[p.coords.latitude,p.coords.longitude];if(role!=="d")return;if(!myId)put("d",my,"🚕");
  if(myId&&Date.now()-lastSend>5000){lastSend=Date.now();fs.collection("orders").doc(myId).update({dpos:my}).catch(function(){})}},function(){},{enableHighAccuracy:true})}
 function dLine(){track();if(my)map.setView(my,15);
  sheet('<div class="row"><b style="font-size:21px">Вы на линии</b><span style="color:var(--ok)">● онлайн</span></div><div id="ol" class="mut">Ждём заказы…</div><button class="btn sec" id="off">Уйти с линии</button>');
  $("off").onclick=function(){if(uL){uL();uL=null}dHome()};
+ $("off").insertAdjacentHTML("beforebegin",'<div class="box" id="myR">Рейтинг: …</div>');
+ myStats(function(s){var e=$("myR");if(e)e.innerHTML="Ваш рейтинг: <b>"+rtxt(s)+"</b>"});
  if(uL)uL();uL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){var now=Date.now(),h="";
   s.docs.forEach(function(x){var o=x.data(),w=o.when||0;if(o.pid===uid||!okKind(o))return;if(w?(w-now>3600000||now-w>1800000):(now-o.created>600000))return;var k=K(o);
    h+='<div class="res" style="display:block"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+(k==="food"?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
@@ -498,7 +515,8 @@ function dAct(o){clearMap();var k=K(o);put("a",o.fl,k==="food"?"🍽":"📍");pu
  map.fitBounds([o.fl,o.tl],{paddingTopLeft:[40,80],paddingBottomRight:[40,380]});
  var nx=$("nx");if(nx)nx.onclick=function(){fs.collection("orders").doc(myId).update({status:n[2]}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
  var dc=$("dc");if(dc)dc.onclick=function(){fs.collection("orders").doc(myId).update({status:"cancelled"}).catch(function(){})};
- var bk=$("bk");if(bk)bk.onclick=function(){if(uM){uM();uM=null}myId=null;clearMap();dLine()}}
+ var bk=$("bk");if(bk)bk.onclick=function(){if(uM){uM();uM=null}myId=null;clearMap();dLine()};
+ if(bk&&o.status==="done")bk.insertAdjacentHTML("beforebegin",'<div class="box">'+(o.rating?"Клиент поставил: "+"★".repeat(o.rating):"Клиент ещё не оценил")+"</div>")}
 
 function stopAll(){[uO,uL,uM].forEach(function(u){if(u)u()});uO=uL=uM=null;cur=null;curId=null;myId=null;if(gp!==null){navigator.geolocation.clearWatch(gp);gp=null}clearMap();role="p"}
 function setRole(r){if(r==="d"&&!(me.drv&&me.drv.status==="approved")){alert("Доступ только для одобренных водителей");r="p"}
