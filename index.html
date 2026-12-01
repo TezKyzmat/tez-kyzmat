@@ -29,11 +29,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.
 input,select,textarea{width:100%;padding:14px;border-radius:14px;border:2px solid transparent;background:var(--sh);color:var(--tx);font:inherit;margin:5px 0;outline:0}
 input:focus{border-color:var(--ac)}
 input:disabled{opacity:.6}
-.to{display:flex;align-items:center;gap:10px;background:var(--sh);border-radius:16px;padding:15px;margin:10px 0;font-weight:600}
+.to{display:flex;align-items:center;gap:10px;background:var(--sh);border-radius:16px;padding:16px;margin:8px 0;font-weight:700;font-size:17px;border:2px solid var(--ac)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
-.chip{flex:none;border:0;background:var(--sh);color:var(--tx);border-radius:20px;padding:10px 15px;font:inherit;font-size:14px;font-weight:500}
+.chip{flex:none;border:0;background:var(--sh);color:var(--tx);border-radius:20px;padding:11px 15px;font:inherit;font-size:14px;font-weight:500}
 .chip.on{background:var(--ac);color:#14181f}
-.btn{width:100%;padding:16px;border:0;border-radius:16px;background:var(--ac);color:#14181f;font-size:17px;font-weight:700;margin-top:10px}
+.btn{width:100%;padding:16px;border:0;border-radius:16px;background:var(--ac);color:#14181f;font-size:17px;font-weight:700;margin-top:10px;min-height:52px}
 .btn:active{transform:scale(.98)}
 .btn.sec{background:var(--sh);color:var(--tx);font-weight:600}
 .btn.ok{background:var(--ok);color:#fff}
@@ -42,7 +42,7 @@ input:disabled{opacity:.6}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
 .mut{color:var(--mut)}.sm{font-size:13px}
 .box{background:var(--sh);border-radius:16px;padding:14px;margin:10px 0}
-.tar{display:flex;gap:10px;overflow-x:auto;margin:12px 0;padding:2px}
+.tar{display:flex;gap:10px;overflow-x:auto;margin:6px 0 12px;padding:2px}
 .t{flex:none;width:118px;border:2px solid transparent;background:var(--sh);color:var(--tx);border-radius:18px;padding:12px;font:inherit;text-align:left}
 .t.on{border-color:var(--ac);background:rgba(255,204,0,.14)}
 .t i{font-style:normal;font-size:30px;display:block}.t b{display:block;margin-top:2px}.t span{color:var(--mut);font-size:13px}
@@ -68,6 +68,25 @@ input:disabled{opacity:.6}
 .warn{color:#dc2626;font-size:13px;font-weight:600}
 .cons{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0}
 .cons input{width:auto;margin:3px 0 0 0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sh);border-radius:18px;padding:4px;margin-bottom:10px}
+.seg button{border:0;background:transparent;color:var(--tx);border-radius:14px;padding:8px 2px;font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg button i{font-style:normal;font-size:22px;line-height:24px}
+.seg button.on{background:var(--ac);color:#14181f}
+.h{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 4px}
+.pt{display:flex;gap:12px;align-items:center;padding:8px 0}
+.pt .d{width:14px;height:14px;border-radius:50%;flex:none}
+.pt .d.a{background:var(--ok)}.pt .d.b{background:#dc2626}
+.pt small{display:block;color:var(--mut);font-size:12px}
+.pt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk{position:sticky;bottom:0;background:var(--bg);padding:6px 0 0;margin-top:8px}
+.pwrap{position:relative}
+.pwrap input{padding-right:60px}
+.pwrap .chip{position:absolute;right:6px;top:10px;padding:8px 12px}
+.okt{color:var(--ok);font-weight:600}
+.big{font-size:21px;font-weight:700}
+.steplbl{display:flex;margin:-4px 0 8px;font-size:12px;color:var(--mut)}
+.steplbl span{flex:1;text-align:center}
+.steplbl span.on{color:var(--tx);font-weight:700}
 </style>
 </head>
 <body>
@@ -79,7 +98,8 @@ input:disabled{opacity:.6}
 
 <div id="srch" class="hid">
  <div class="row"><button class="chip" id="qx">←</button><b style="font-size:18px" id="qt">Куда поедем?</b><span></span></div>
- <input id="q" placeholder="Улица, дом или место" autocomplete="off">
+ <input id="q" placeholder="Начните вводить улицу, дом или место" autocomplete="off">
+ <div class="sm mut">Введите адрес или выберите из списка ниже</div>
  <div id="sr"></div>
 </div>
 
@@ -89,14 +109,20 @@ input:disabled{opacity:.6}
 </div>
 
 <div id="login">
- <h2 style="margin:8px 0 14px;font-size:26px">🚕 Tez Kyzmat</h2>
- <input id="email" type="email" inputmode="email" placeholder="Почта" autocomplete="email">
- <input id="pw" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
+ <div style="text-align:center;margin:18px 0 4px;font-size:56px">🚕</div>
+ <h2 style="margin:0;text-align:center;font-size:28px">Tez Kyzmat</h2>
+ <div class="mut" style="text-align:center;margin-bottom:12px">Такси, еда и курьер в Бишкеке</div>
+ <div class="h">Почта</div>
+ <input id="email" type="email" inputmode="email" placeholder="example@mail.com" autocomplete="email">
+ <div class="h">Пароль</div>
+ <div class="pwrap"><input id="pw" type="password" placeholder="Минимум 6 символов" autocomplete="current-password"><button type="button" class="chip" id="pwEye">👁</button></div>
  <button class="btn" id="eIn">Войти</button>
- <button class="btn sec" id="eUp">Регистрация</button>
- <button class="btn sec" id="eReset">Забыл пароль</button>
+ <div class="sm mut" style="text-align:center;margin:14px 0 0">Впервые здесь?</div>
+ <button class="btn sec" id="eUp">Создать аккаунт</button>
+ <button class="chip" id="eReset" style="margin-top:12px">Забыли пароль?</button>
  <div id="regBox" class="hid">
-  <div class="box"><b>Фото лица</b><div class="sm mut">Сфотографируйте лицо: без очков и головного убора, при дневном свете. Фото нужно для проверки аккаунта.</div>
+  <div class="h">Шаг 2. Фото лица</div>
+  <div class="box"><b>Сфотографируйте лицо</b><div class="sm mut">Без очков и головного убора, при дневном свете. Лицо должно быть хорошо видно. Фото нужно для проверки аккаунта.</div>
    <input id="rf" type="file" accept="image/*" capture="user"><div id="rfs" class="sm"></div></div>
   <label class="cons"><input id="rcons" type="checkbox"><span>Согласен, что почта, телефон и фото лица используются только для проверки аккаунта и безопасности поездок</span></label>
   <button class="btn ok" id="rgo">Зарегистрироваться</button>
@@ -141,7 +167,7 @@ function compAv(file,cb){comp(file,cb,300)}
 var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["Bishkek Park",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836]];
 var TAR=[{n:"Эконом",e:"🚗",b:60,k:17,m:1},{n:"Комфорт",e:"🚘",b:90,k:23,m:1.15},{n:"Бизнес",e:"🚙",b:150,k:34,m:1.3}];
 var OPTS=[["Детское кресло",50],["Животное",50],["Багаж",30]];
-var PROMOS={TEZ20:{p:20,max:200},START:{s:100},KG50:{p:50,max:150}};
+var PROMOS={TEZ20:{p:20,max:200},START:{s:100},KG50:{p:50,max:150},BOMA:{free:1}};
 var SZ=[["Документы / мелочь",1],["Небольшая посылка",1.2],["Крупная посылка",1.6]];
 function hav(a,b){var r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)*Math.sin(dl/2);return 12742*Math.asin(Math.sqrt(x))}
 
@@ -168,8 +194,9 @@ function faceUp(f,st,set){set("");st.textContent="Обрабатываем…";c
 /* ---------- вход и регистрация (только почта) ---------- */
 var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,rest:null,prof:null};
 function lerr(m){$("lerr").textContent=m||""}
-var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Регистрация»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Вход по почте не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
+var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Создать аккаунт»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Вход по почте не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
 function eerr(e){lerr(EM[e.code]||("Ошибка: "+(e.code||e.message)))}
+$("pwEye").onclick=function(){var p=$("pw");p.type=p.type==="password"?"text":"password"};
 $("eIn").onclick=function(){lerr();auth.signInWithEmailAndPassword($("email").value.trim(),$("pw").value).catch(eerr)};
 $("eUp").onclick=function(){lerr();$("regBox").classList.toggle("hid")};
 $("eReset").onclick=function(){var m=$("email").value.trim();if(!m){lerr("Введите почту");return}auth.sendPasswordResetEmail(m).then(function(){lerr("Письмо для сброса отправлено на "+m)}).catch(eerr)};
@@ -214,8 +241,8 @@ function needPhone(cb){var p=me.prof&&me.prof.phone;if(p){cb(p);return}
 /* ---------- профиль (пассажир и водитель) ---------- */
 function profOpen(){var p=me.prof||{},newAv=null,nm=p.name||contact;
  ov("Профиль",'<div style="text-align:center">'+avH(p.avatar,nm,"avb")+'<label class="chip" style="display:inline-block;margin-top:12px">📷 Сменить фото<input id="pav" type="file" accept="image/*" style="display:none"></label><div class="sm mut" id="pavs"></div></div>'+
-  '<input id="pnm" placeholder="Имя и фамилия" value="'+esc(p.name||"")+'">'+
-  '<input value="'+esc(contact)+'" disabled><input value="'+esc(p.phone||"не указан")+'" disabled>'+
+  '<div class="h">Имя</div><input id="pnm" placeholder="Имя и фамилия" value="'+esc(p.name||"")+'">'+
+  '<div class="h">Почта и телефон</div><input value="'+esc(contact)+'" disabled><input value="'+esc(p.phone||"не указан")+'" disabled>'+
   '<div class="sm mut">Телефон указывается при первом заказе</div>'+
   (me.drv&&me.drv.status==="approved"?'<div class="box"><b>'+(me.drv.kind==="courier"?"Курьер":"Водитель")+'</b><div class="sm">'+esc(me.drv.car)+(me.drv.plate?" · "+esc(me.drv.plate):"")+"</div></div>":"")+
   '<div class="err" id="pe2"></div><button class="btn" id="psv">Сохранить</button>');
@@ -239,18 +266,19 @@ function pickMode(key,name){pick=function(x){saved[key]=x;save("taxiSaved",JSON.
 $("menuBtn").onclick=function(){var m=$("menu");if(!m.classList.contains("hid")){m.classList.add("hid");return}m.classList.remove("hid");m.innerHTML='<div class="mut">Загрузка…</div>';loadMe(buildMenu)};
 function buildMenu(){var m=$("menu"),d=me.drv,nm=(me.prof&&me.prof.name)||contact,
  h='<div class="row">'+avH(me.prof&&me.prof.avatar,nm,"sav")+'<div style="flex:1"><b>'+esc(nm)+'</b><div class="mut sm">'+esc(contact)+" · "+esc((me.prof&&me.prof.phone)||"тел. не указан")+"</div></div></div>";
- h+='<button class="btn sec" id="mP">👤 Профиль</button>';
- if(d&&d.status==="approved")h+='<button class="btn" id="mR">'+(role==="p"?"🚕 Режим "+(d.kind==="courier"?"курьера":"водителя"):"🙋 Режим пассажира")+"</button>";
- else if(d&&d.status==="pending")h+='<div class="box">⏳ Ваша заявка водителя/курьера на проверке</div>';
+ h+='<button class="btn sec" id="mP">👤 Мой профиль</button>';
+ h+='<div class="h">Работа</div>';
+ if(d&&d.status==="approved")h+='<button class="btn" id="mR">'+(role==="p"?"🚕 Перейти в режим "+(d.kind==="courier"?"курьера":"водителя"):"🙋 Вернуться в режим пассажира")+"</button>";
+ else if(d&&d.status==="pending")h+='<div class="box">⏳ Ваша заявка водителя/курьера на проверке. Мы сообщим, когда проверим.</div>';
  else if(d&&d.status==="rejected")h+='<div class="box">❌ Заявка отклонена'+(d.note?": "+esc(d.note):"")+'</div><button class="btn" id="mG">Подать заявку заново</button>';
  else if(d&&d.status==="blocked")h+='<div class="box">⛔ Аккаунт водителя заблокирован</div>';
  else h+='<button class="btn" id="mG">🚕 Стать водителем или курьером</button>';
- h+='<button class="btn sec" id="mM">📋 Мои заказы</button>';
- h+='<button class="btn sec" id="mRest">'+(me.rest?"🍽 Мой ресторан ("+(me.rest.status==="approved"?"активен":me.rest.status==="pending"?"на проверке":"отклонён")+")":"🍽 Открыть ресторан")+"</button>";
+ h+='<button class="btn sec" id="mRest">'+(me.rest?"🍽 Мой ресторан ("+(me.rest.status==="approved"?"активен":me.rest.status==="pending"?"на проверке":"отклонён")+")":"🍽 Открыть свой ресторан")+"</button>";
  if(me.adm)h+='<button class="btn sec" id="mA">🛠 Админ-панель</button>';
  if(!me.admEx)h+='<button class="btn sec" id="mC">👑 Я владелец: стать администратором</button>';
+ h+='<div class="h">Заказы</div><button class="btn sec" id="mM">📋 Мои заказы</button>';
  function sv(k,ic,nm2){return'<div class="res"><div class="ic">'+ic+'</div><div style="flex:1"><b>'+nm2+'</b><span class="mut sm">'+(saved[k]?esc(saved[k].label):"Не задан")+'</span></div><button class="chip" id="m_'+k+'">Изменить</button></div>'}
- h+='<b style="display:block;margin:16px 0 0">Мои адреса</b>'+sv("home","🏠","Дом")+sv("work","💼","Работа")+'<b style="display:block;margin:16px 0 4px">История поездок</b>'+(hist.length?hist.map(function(x){return'<div class="res"><div class="ic">🕘</div><div><b>'+esc(x.f)+" → "+esc(x.t)+'</b><span class="mut sm">'+esc(x.w)+" · "+esc(x.p)+" сом"+(x.r?" · "+"★".repeat(x.r):"")+"</span></div></div>"}).join(""):'<div class="mut">Пока пусто</div>')+'<button class="btn sec" id="mO">Выйти из аккаунта</button>';
+ h+='<div class="h">Мои адреса</div>'+sv("home","🏠","Дом")+sv("work","💼","Работа")+'<div class="h">История поездок</div>'+(hist.length?hist.map(function(x){return'<div class="res"><div class="ic">🕘</div><div><b>'+esc(x.f)+" → "+esc(x.t)+'</b><span class="mut sm">'+esc(x.w)+" · "+esc(x.p)+" сом"+(x.r?" · "+"★".repeat(x.r):"")+"</span></div></div>"}).join(""):'<div class="mut">Пока пусто. Здесь появятся ваши поездки.</div>')+'<button class="btn sec" id="mO" style="margin-top:18px">Выйти из аккаунта</button>';
  m.innerHTML=h;
  function on(i,f){var e=$(i);if(e)e.onclick=function(){m.classList.add("hid");f()}}
  on("mP",profOpen);
@@ -271,8 +299,9 @@ function kindUI(){var t=$("r_k").value==="taxi";$("bx_sts").classList.toggle("hi
  $("car_h").textContent=t?"Весь автомобиль сбоку, госномер хорошо виден":"Самокат, велосипед, авто или другой транспорт курьера"}
 function regOpen(){var d=me.drv||{};rg={face:d.face||"",lic:d.lic||"",sts:d.sts||"",car:d.carPhoto||""};
  ov("Заявка водителя / курьера",'<div class="sm mut">Заполните данные и загрузите фото. Звёздочкой отмечены обязательные поля. Заявку проверит администратор.</div>'+
-  '<select id="r_k"><option value="taxi">Водитель такси (авто)</option><option value="courier">Курьер (доставка)</option></select>'+
-  '<input id="r_n" placeholder="ФИО" value="'+esc(d.name||(me.prof&&me.prof.name)||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||(me.prof&&me.prof.phone)||"")+'"><input id="r_c" placeholder="Машина (марка, модель, цвет) или транспорт" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер" value="'+esc(d.plate||"")+'">'+
+  '<div class="h">Кем хотите работать</div><select id="r_k"><option value="taxi">Водитель такси (авто)</option><option value="courier">Курьер (доставка)</option></select>'+
+  '<div class="h">Данные</div><input id="r_n" placeholder="ФИО" value="'+esc(d.name||(me.prof&&me.prof.name)||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||(me.prof&&me.prof.phone)||"")+'"><input id="r_c" placeholder="Машина (марка, модель, цвет) или транспорт" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер" value="'+esc(d.plate||"")+'">'+
+  '<div class="h">Документы и фото</div>'+
   photoBox("f_lic","Водительские права или паспорт","Фото лицевой стороны, все данные читаются","lic",true)+
   '<div id="bx_sts">'+photoBox("f_sts","Техпаспорт или свидетельство о регистрации авто","Обе стороны, все данные читаются","sts",true)+"</div>"+
   '<div class="box"><b id="car_t"></b><div class="sm mut" id="car_h"></div><input id="f_car" type="file" accept="image/*"><div id="f_cars" class="sm">'+(rg.car?"✔ загружено":"")+"</div></div>"+
@@ -337,7 +366,7 @@ function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавит�
   document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.o).update({open:b.dataset.v==="1"}).then(admR)}});
   document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){if(confirm("Удалить заведение?"))fs.doc("restaurants/"+b.dataset.r).delete().then(admR)}})}).catch(function(e){$("rl2").textContent="Ошибка: "+(e.code||e.message)})}
 function admO(){$("ad").innerHTML='<div id="ol2" class="mut">Загрузка…</div>';
- fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=o.kind||"taxi";h+='<div class="box"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
+ fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=o.kind||"taxi";h+='<div class="box"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом"+(o.promo?" · промокод "+esc(o.promo):"")+"</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
   $("ol2").className="";$("ol2").innerHTML=h||"Заказов нет"}).catch(function(e){$("ol2").textContent="Ошибка: "+(e.code||e.message)})}
 
 /* ---------- адреса ---------- */
@@ -368,11 +397,11 @@ var st;$("q").oninput=function(){clearTimeout(st);var q=$("q").value.trim();if(q
  st=setTimeout(function(){search(q,function(a){if(a===null)$("sr").innerHTML='<div class="mut" style="padding:14px 0">Ошибка поиска, проверьте интернет</div>';else showRes(a)})},450)};
 
 /* ---------- главный экран пассажира ---------- */
-function tabsH(){return'<div class="chips">'+[["taxi","🚕 Такси"],["food","🍔 Еда"],["courier","📦 Курьер"],["orders","📋 Заказы"]].map(function(s){return'<button class="chip'+(svc===s[0]?" on":"")+'" data-s="'+s[0]+'">'+s[1]+"</button>"}).join("")+"</div>"}
-function bindTabs(){document.querySelectorAll(".chip[data-s]").forEach(function(b){b.onclick=function(){svc=b.dataset.s;home()}})}
+function tabsH(){return'<div class="seg">'+[["taxi","🚕","Такси"],["food","🍔","Еда"],["courier","📦","Курьер"],["orders","📋","Заказы"]].map(function(s){return'<button class="'+(svc===s[0]?"on":"")+'" data-s="'+s[0]+'"><i>'+s[1]+"</i>"+s[2]+"</button>"}).join("")+"</div>"}
+function bindTabs(){document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){svc=b.dataset.s;home()}})}
 function home(){if(svc==="food")foodHome();else if(svc==="orders")ordersView();else idle()}
-function idle(){state="idle";clearMap();lastSt="";$("pin").classList.remove("hid");
- sheet(tabsH()+'<div class="mut sm">'+(svc==="courier"?"Откуда забрать":"Откуда")+'</div><b id="fromLbl" style="font-size:18px">'+esc(P.label||"Определяем адрес…")+'</b><div class="to" id="toBtn">🔎 '+(svc==="courier"?"Куда доставить?":"Куда поедем?")+'</div><div class="chips"><button class="chip" id="cH">🏠 '+(saved.home?"Дом":"Дом +")+'</button><button class="chip" id="cW">💼 '+(saved.work?"Работа":"Работа +")+'</button>'+PLACES.map(function(p,i){return'<button class="chip" data-i="'+i+'">'+esc(p[0])+"</button>"}).join("")+"</div>");
+function idle(){state="idle";clearMap();lastSt="";$("pin").classList.remove("hid");var cu=svc==="courier";
+ sheet(tabsH()+'<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>'+(cu?"Откуда забрать":"Откуда поедем")+'</small><b id="fromLbl">'+esc(P.label||"Определяем адрес…")+'</b></div></div><div class="sm mut" style="margin:-2px 0 4px 26px">Двигайте карту, чтобы уточнить точку</div><div class="to" id="toBtn">🔎 '+(cu?"Куда доставить?":"Куда поедем?")+'</div><div class="h">Быстрый выбор</div><div class="chips"><button class="chip" id="cH">🏠 '+(saved.home?"Дом":"Задать дом")+'</button><button class="chip" id="cW">💼 '+(saved.work?"Работа":"Задать работу")+'</button>'+PLACES.map(function(p,i){return'<button class="chip" data-i="'+i+'">'+esc(p[0])+"</button>"}).join("")+"</div>");
  bindTabs();$("toBtn").onclick=function(){openSearch()};
  $("cH").onclick=function(){saved.home?setDest(saved.home.lat,saved.home.lng,saved.home.label):pickMode("home","Дом")};
  $("cW").onclick=function(){saved.work?setDest(saved.work.lat,saved.work.lng,saved.work.label):pickMode("work","Работа")};
@@ -383,7 +412,7 @@ function ordersView(){state="idle";clearMap();lastSt="";$("pin").classList.add("
  sheet(tabsH()+'<b style="font-size:19px">Мои заказы</b><div id="olist" class="mut" style="padding:10px 0">Загружаем…</div>');bindTabs();
  fs.collection("orders").where("pid","==",uid).get().then(function(q){var a=[];q.forEach(function(x){a.push({id:x.id,o:x.data()})});a.sort(function(x,y){return y.o.created-x.o.created});
   var e=$("olist");if(!e)return;e.className="";
-  e.innerHTML=a.length?a.slice(0,30).map(function(it){var o=it.o,act=o.status!=="done"&&o.status!=="cancelled";return'<div class="res"'+(act?' data-act="'+it.id+'"':"")+'><div class="ic">'+({taxi:"🚕",food:"🍔",courier:"📦"})[K(o)]+'</div><div style="flex:1"><b>'+esc(o.from)+" → "+esc(o.to)+'</b><span class="mut sm">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(txt(o)||o.status)+" · "+o.price+" сом</span></div>"+(act?'<span class="badge">Активен</span>':"")+"</div>"}).join(""):'<div class="mut">Заказов пока нет</div>';
+  e.innerHTML=a.length?a.slice(0,30).map(function(it){var o=it.o,act=o.status!=="done"&&o.status!=="cancelled";return'<div class="res"'+(act?' data-act="'+it.id+'"':"")+'><div class="ic">'+({taxi:"🚕",food:"🍔",courier:"📦"})[K(o)]+'</div><div style="flex:1"><b>'+esc(o.from)+" → "+esc(o.to)+'</b><span class="mut sm">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(txt(o)||o.status)+" · "+(o.price?o.price+" сом":"Бесплатно")+"</span></div>"+(act?'<span class="badge">Активен</span>':"")+"</div>"}).join(""):'<div class="mut">Заказов пока нет. Закажите первую поездку на вкладке «Такси».</div>';
   document.querySelectorAll("[data-act]").forEach(function(b){b.onclick=function(){watch(b.dataset.act)}})}).catch(function(err){var e=$("olist");if(e)e.textContent="Ошибка: "+(err.code||err.message)})}
 
 function setDest(lat,lng,label){D={lat:lat,lng:lng,label:label};state="tariff";$("pin").classList.add("hid");clearMap();put("a",[P.lat,P.lng],"📍");put("b",[lat,lng],"🏁");
@@ -397,35 +426,37 @@ var tarI=0,opts=[],promo=null,promoCode="",promoMsg="",cmt="",payV="Наличн
 function surge(){var h=new Date().getHours();return(h>=7&&h<10)||(h>=17&&h<20)?1.2:1}
 function extra(){return opts.reduce(function(a,i){return a+OPTS[i][1]},0)}
 function calcP(t){var b=Math.max(100,Math.round((t.b+t.k*R.km)*t.m*SG/10)*10)+extra(),d=0;
+ if(promo&&promo.free)return{total:0,disc:b};
  if(promo)d=promo.s?promo.s:Math.min(Math.round(b*promo.p/100),promo.max||1e9);
  return{total:Math.max(50,Math.round((b-d)/10)*10),disc:d}}
+function pTxt(n){return n?n+" сом":"Бесплатно"}
 function tariff(){
  if($("cmt")){cmt=$("cmt").value;payV=$("pay").value;whenSel=$("when").value;whenTime=$("wt").value}
  SG=surge();var c=calcP(TAR[tarI]);
- sheet('<div class="row"><div><div class="mut sm">Откуда</div><b>'+esc(P.label)+'</b></div></div><div class="row"><div><div class="mut sm">Куда</div><b>'+esc(D.label)+'</b></div><span class="mut sm">'+R.km.toFixed(1)+" км · "+R.min+' мин</span></div>'+
+ sheet('<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>Откуда</small><b>'+esc(P.label)+'</b></div></div><div class="pt"><span class="d b"></span><div style="flex:1;min-width:0"><small>Куда</small><b>'+esc(D.label)+'</b></div><span class="mut sm" style="text-align:right">'+R.km.toFixed(1)+" км<br>≈ "+R.min+' мин</span></div>'+
   (SG>1?'<div class="sm" style="color:#e08a00">⚡ Повышенный спрос ×'+SG+"</div>":"")+
-  '<div class="tar">'+TAR.map(function(t,i){return'<button class="t'+(i===tarI?" on":"")+'" data-i="'+i+'"><i>'+t.e+"</i><b>"+t.n+"</b><span>"+calcP(t).total+" сом</span></button>"}).join("")+"</div>"+
-  '<div class="chips">'+OPTS.map(function(o,i){return'<button class="chip'+(opts.indexOf(i)>=0?" on":"")+'" data-o="'+i+'">'+o[0]+" +"+o[1]+"</button>"}).join("")+"</div>"+
-  '<div class="row"><input id="promo" placeholder="Промокод" value="'+esc(promoCode)+'" style="flex:1"><button class="chip" id="pa">Применить</button></div><div class="sm mut">'+esc(promoMsg)+"</div>"+
-  '<input id="cmt" placeholder="Комментарий водителю" value="'+esc(cmt)+'">'+
-  '<div class="row"><select id="when" style="flex:1"><option value="0">Сейчас</option><option value="1">Ко времени</option></select><input id="wt" type="time" style="flex:1" value="'+esc(whenTime)+'"></div>'+
-  '<select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select>'+
-  '<button class="btn" id="go">Заказать · '+c.total+' сом</button><button class="btn sec" id="back">Изменить маршрут</button>');
+  '<div class="h">1. Выберите тариф</div><div class="tar">'+TAR.map(function(t,i){return'<button class="t'+(i===tarI?" on":"")+'" data-i="'+i+'"><i>'+t.e+"</i><b>"+t.n+"</b><span>"+pTxt(calcP(t).total)+"</span></button>"}).join("")+"</div>"+
+  '<div class="h">2. Дополнительно (по желанию)</div><div class="chips">'+OPTS.map(function(o,i){return'<button class="chip'+(opts.indexOf(i)>=0?" on":"")+'" data-o="'+i+'">'+o[0]+" +"+o[1]+" сом</button>"}).join("")+"</div>"+
+  '<input id="cmt" placeholder="Комментарий водителю (подъезд, ориентир)" value="'+esc(cmt)+'">'+
+  '<div class="h">3. Есть промокод?</div><div class="row"><input id="promo" placeholder="Введите промокод" value="'+esc(promoCode)+'" style="flex:1"><button class="chip" id="pa">Применить</button></div><div class="sm'+(promo?" okt":" mut")+'">'+esc(promoMsg)+"</div>"+
+  '<div class="h">4. Когда подать машину</div><div class="row"><select id="when" style="flex:1"><option value="0">Сейчас</option><option value="1">Ко времени</option></select><input id="wt" type="time" style="flex:1" value="'+esc(whenTime)+'"></div>'+
+  '<div class="h">5. Способ оплаты</div><select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select>'+
+  '<div class="stk">'+(c.disc?'<div class="row"><span class="mut">Скидка по промокоду</span><b class="okt">−'+c.disc+" сом</b></div>":"")+'<div class="row"><span class="mut">Итого к оплате</span><b class="big">'+pTxt(c.total)+'</b></div><button class="btn" id="go">'+(c.total?"Заказать · "+c.total+" сом":"Заказать бесплатно 🎁")+'</button><button class="btn sec" id="back">← Изменить маршрут</button></div>');
  $("pay").value=payV;$("when").value=whenSel;$("wt").classList.toggle("hid",whenSel!=="1");
  $("when").onchange=function(){$("wt").classList.toggle("hid",$("when").value!=="1")};
  document.querySelectorAll(".t").forEach(function(b){b.onclick=function(){tarI=+b.dataset.i;tariff()}});
  document.querySelectorAll(".chip[data-o]").forEach(function(b){b.onclick=function(){var i=+b.dataset.o,k=opts.indexOf(i);if(k>=0)opts.splice(k,1);else opts.push(i);tariff()}});
- $("pa").onclick=function(){var v=$("promo").value.trim().toUpperCase();if(!v){promo=null;promoCode="";promoMsg=""}else if(PROMOS[v]){promo=PROMOS[v];promoCode=v;promoMsg="Промокод применён ✔"}else{promo=null;promoCode=v;promoMsg="Такого промокода нет"}tariff()};
+ $("pa").onclick=function(){var v=$("promo").value.trim().toUpperCase();if(!v){promo=null;promoCode="";promoMsg=""}else if(PROMOS[v]){promo=PROMOS[v];promoCode=v;promoMsg=promo.free?"Промокод применён: поездка бесплатная 🎁":"Промокод применён ✔"}else{promo=null;promoCode=v;promoMsg="Такого промокода нет"}tariff()};
  $("back").onclick=idle;
  $("go").onclick=function(){cmt=$("cmt").value;payV=$("pay").value;whenSel=$("when").value;whenTime=$("wt").value;
   var w=0;if(whenSel==="1"&&whenTime){var p=whenTime.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<Date.now())d.setDate(d.getDate()+1);w=d.getTime()}
-  var c2=calcP(TAR[tarI]);
-  var o={kind:"taxi",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:c2.total,fee:c2.total,disc:c2.disc,promo:promo?promoCode:"",opts:opts.map(function(i){return OPTS[i][0]}),cmt:cmt.trim(),when:w,tariff:TAR[tarI].n,pay:payV};
+  var c2=calcP(TAR[tarI]),fr=!!(promo&&promo.free);
+  var o={kind:"taxi",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:c2.total,fee:fr?c2.disc:c2.total,free:fr,disc:c2.disc,promo:promo?promoCode:"",opts:opts.map(function(i){return OPTS[i][0]}),cmt:cmt.trim(),when:w,tariff:TAR[tarI].n,pay:payV};
   needPhone(function(){makeOrder(o);opts=[];promo=null;promoCode="";promoMsg="";cmt="";whenSel="0";whenTime=""})}}
 
 /* ---------- курьер ---------- */
 function cform(){
- sheet('<div class="row"><div><div class="mut sm">Откуда забрать</div><b>'+esc(P.label)+'</b></div></div><div class="row"><div><div class="mut sm">Куда доставить</div><b>'+esc(D.label)+'</b></div><span class="mut sm">'+R.km.toFixed(1)+' км</span></div><input id="cwhat" placeholder="Что везём (например: документы)"><input id="crp" type="tel" placeholder="Телефон получателя"><select id="csz">'+SZ.map(function(s,i){return'<option value="'+i+'">'+s[0]+"</option>"}).join("")+'</select><input id="ccm" placeholder="Комментарий курьеру (подъезд, этаж)"><select id="cpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><button class="btn" id="cgo"></button><button class="btn sec" id="cback">Изменить маршрут</button>');
+ sheet('<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>Откуда забрать</small><b>'+esc(P.label)+'</b></div></div><div class="pt"><span class="d b"></span><div style="flex:1;min-width:0"><small>Куда доставить</small><b>'+esc(D.label)+'</b></div><span class="mut sm">'+R.km.toFixed(1)+' км</span></div><div class="h">Что везём</div><input id="cwhat" placeholder="Например: документы"><div class="h">Получатель</div><input id="crp" type="tel" placeholder="Телефон получателя"><div class="h">Размер</div><select id="csz">'+SZ.map(function(s,i){return'<option value="'+i+'">'+s[0]+"</option>"}).join("")+'</select><input id="ccm" placeholder="Комментарий курьеру (подъезд, этаж)"><div class="h">Оплата</div><select id="cpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><div class="stk"><button class="btn" id="cgo"></button><button class="btn sec" id="cback">← Изменить маршрут</button></div>');
  function pr(){return Math.max(150,Math.round((100+20*R.km)*SZ[$("csz").value][1]/10)*10)}
  function upd(){$("cgo").textContent="Вызвать курьера · "+pr()+" сом"}upd();$("csz").onchange=upd;$("cback").onclick=idle;
  $("cgo").onclick=function(){var w=$("cwhat").value.trim(),rp=$("crp").value.trim();if(!w||!rp){alert("Укажите, что везём, и телефон получателя");return}
@@ -435,12 +466,12 @@ function cform(){
 /* ---------- еда ---------- */
 var REST=[],cart={},cr=null,DA=null;
 function foodHome(){state="food";$("pin").classList.add("hid");clearMap();cart={};
- sheet(tabsH()+'<b style="font-size:19px">Рестораны и кафе</b><div id="rl" class="mut" style="padding:10px 0">Загружаем…</div>');bindTabs();
+ sheet(tabsH()+'<b style="font-size:19px">Рестораны и кафе</b><div class="sm mut">Выберите заведение, затем блюда</div><div id="rl" class="mut" style="padding:10px 0">Загружаем…</div>');bindTabs();
  fs.collection("restaurants").get().then(function(q){REST=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.open!==false&&(!d.status||d.status==="approved"))REST.push(d)});
   var e=$("rl");if(!e)return;e.className="";e.innerHTML=REST.length?REST.map(function(r,i){return'<div class="res" data-i="'+i+'"><div class="ic">🍽</div><div><b>'+esc(r.name)+'</b><span class="mut sm">'+esc(r.cat||"")+" · "+(r.menu||[]).length+" блюд</span></div></div>"}).join(""):'<div class="mut">Заведения пока не добавлены</div>';
   document.querySelectorAll("#rl .res").forEach(function(b){b.onclick=function(){foodMenu(REST[b.dataset.i])}})}).catch(function(err){var e=$("rl");if(e)e.textContent="Ошибка: "+(err.code||err.message)})}
 function foodMenu(r){cr=r;cart={};var m=r.menu||[];
- sheet('<div class="row"><button class="chip" id="fb">←</button><b>'+esc(r.name)+'</b><span></span></div>'+(m.length?m.map(function(d,i){return'<div class="res"><div style="flex:1"><b>'+esc(d.n)+'</b><span class="mut sm">'+d.p+' сом</span></div><button class="chip" data-m="'+i+'">−</button><b id="q'+i+'" style="width:24px;text-align:center">0</b><button class="chip" data-p="'+i+'">+</button></div>'}).join(""):'<div class="mut">Меню пока пустое</div>')+'<button class="btn" id="fc" disabled>Выберите блюда</button>');
+ sheet('<div class="row"><button class="chip" id="fb">←</button><b>'+esc(r.name)+'</b><span></span></div>'+(m.length?m.map(function(d,i){return'<div class="res"><div style="flex:1"><b>'+esc(d.n)+'</b><span class="mut sm">'+d.p+' сом</span></div><button class="chip" data-m="'+i+'">−</button><b id="q'+i+'" style="width:24px;text-align:center">0</b><button class="chip" data-p="'+i+'">+</button></div>'}).join(""):'<div class="mut">Меню пока пустое</div>')+'<div class="stk"><button class="btn" id="fc" disabled>Выберите блюда</button></div>');
  $("fb").onclick=foodHome;
  function upd(){var n=0,s=0;m.forEach(function(d,i){var q=cart[i]||0;n+=q;s+=q*d.p;var e=$("q"+i);if(e)e.textContent=q});$("fc").disabled=!n;$("fc").textContent=n?"Корзина: "+n+" · "+s+" сом — оформить":"Выберите блюда"}
  document.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){var i=b.dataset.p;cart[i]=(cart[i]||0)+1;upd()}});
@@ -450,7 +481,7 @@ function fcheck(){var m=cr.menu||[],its=[],sum=0;m.forEach(function(d,i){if(cart
  if(!its.length)return;
  if(!DA){var c=map.getCenter();DA={lat:c.lat,lng:c.lng,label:"Определяем адрес…"};rev(c.lat,c.lng,function(l){DA.label=l;var e=$("dal");if(e)e.textContent=l})}
  var km=hav([cr.lat,cr.lng],[DA.lat,DA.lng])*1.3,fee=Math.max(100,Math.round((60+18*km)/10)*10);
- sheet('<div class="row"><button class="chip" id="fb2">←</button><b>Оформление</b><span></span></div>'+its.map(function(i){return'<div class="row"><span>'+i.q+"× "+esc(i.n)+"</span><b>"+i.q*i.p+" сом</b></div>"}).join("")+'<div class="row mut"><span>Доставка ≈'+km.toFixed(1)+' км</span><span>'+fee+' сом</span></div><div class="row"><b>Итого</b><b>'+(sum+fee)+' сом</b></div><div class="box"><div class="mut sm">Адрес доставки</div><b id="dal">'+esc(DA.label)+'</b><button class="chip" id="dch" style="margin-top:8px">Изменить адрес</button></div><input id="fcm" placeholder="Комментарий (подъезд, этаж)"><select id="fpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><button class="btn" id="fgo">Заказать · '+(sum+fee)+' сом</button>');
+ sheet('<div class="row"><button class="chip" id="fb2">←</button><b>Оформление заказа</b><span></span></div>'+its.map(function(i){return'<div class="row"><span>'+i.q+"× "+esc(i.n)+"</span><b>"+i.q*i.p+" сом</b></div>"}).join("")+'<div class="row mut"><span>Доставка ≈'+km.toFixed(1)+' км</span><span>'+fee+' сом</span></div><div class="row"><b>Итого</b><b class="big">'+(sum+fee)+' сом</b></div><div class="h">Куда доставить</div><div class="box"><b id="dal">'+esc(DA.label)+'</b><button class="chip" id="dch" style="margin-top:8px">Изменить адрес</button></div><input id="fcm" placeholder="Комментарий (подъезд, этаж)"><div class="h">Оплата</div><select id="fpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><div class="stk"><button class="btn" id="fgo">Заказать · '+(sum+fee)+' сом</button></div>');
  $("fb2").onclick=function(){foodMenu(cr)};
  $("dch").onclick=function(){pick=function(x){pick=null;DA={lat:x.lat,lng:x.lng,label:x.label};fcheck()};openSearch("Адрес доставки")};
  $("fgo").onclick=function(){var o={kind:"food",rname:cr.name,from:cr.name+(cr.addr?", "+cr.addr:""),to:DA.label,fl:[cr.lat,cr.lng],tl:[DA.lat,DA.lng],km:km,items:its,sum:sum,price:sum+fee,fee:fee,cmt:$("fcm").value.trim(),tariff:"Еда",pay:$("fpay").value};
@@ -463,15 +494,16 @@ function makeOrder(o){o.status="searching";o.pid=uid;o.pcontact=(me.prof&&me.pro
 var TXT={searching:"Ищем водителя…",accepted:"Водитель едет к вам",arrived:"Водитель на месте",riding:"Вы в пути",done:"Поездка завершена",cancelled:"Заказ отменён"},ORD=["accepted","arrived","riding","done"];
 function K(o){return o.kind||"taxi"}
 function txt(o){var k=K(o);if(k==="taxi")return TXT[o.status];return({searching:"Ищем курьера…",accepted:k==="food"?"Курьер едет в заведение":"Курьер едет к отправителю",arrived:"Курьер забирает заказ",riding:"Курьер везёт заказ",done:"Заказ доставлен",cancelled:"Заказ отменён"})[o.status]}
+function stepsH(ix,k){var Ls=k==="taxi"?["Принят","На месте","В пути","Завершён"]:["Принят","Забирает","Везёт","Доставлен"];return'<div class="steps">'+ORD.map(function(s,i){return'<i class="'+(i<=ix?"on":"")+'"></i>'}).join("")+'</div><div class="steplbl">'+Ls.map(function(x,i){return'<span class="'+(i===ix?"on":"")+'">'+x+"</span>"}).join("")+"</div>"}
 function watch(id){curId=id;save("activeOrder",id);if(uO)uO();uO=fs.collection("orders").doc(id).onSnapshot(function(s){if(s.exists&&role==="p"){cur=s.data();render(cur)}})}
 function render(o){state="ride";$("pin").classList.add("hid");put("a",o.fl,K(o)==="food"?"🍽":"📍");put("b",o.tl,"🏁");if(o.dpos)put("d",o.dpos,K(o)==="taxi"?"🚕":"🛵");
  var end=o.status==="done"||o.status==="cancelled",dr=o.driver&&o.status!=="searching"&&o.status!=="cancelled",ix=ORD.indexOf(o.status),k=K(o);
- sheet('<b style="font-size:21px">'+(txt(o)||"")+"</b>"+(o.when&&o.status==="searching"?'<div class="mut sm">Предзаказ на '+hm(o.when)+"</div>":"")+(o.status==="searching"?'<div class="spin"></div>':'<div class="steps">'+ORD.map(function(s,i){return'<i class="'+(i<=ix?"on":"")+'"></i>'}).join("")+"</div>")+
+ sheet('<div class="big">'+(txt(o)||"")+"</div>"+(o.when&&o.status==="searching"?'<div class="mut sm">Предзаказ на '+hm(o.when)+"</div>":"")+(o.status==="searching"?'<div class="spin"></div><div class="mut sm" style="text-align:center">Обычно это занимает 1–2 минуты</div>':stepsH(ix,k))+
   (dr?'<div class="row" style="margin:12px 0">'+avH(o.driver.avatar,o.driver.name,"av")+'<div style="flex:1"><b>'+esc(o.driver.name)+(o.driver.rating?" · ★"+o.driver.rating:"")+'</b><div class="mut sm">'+esc(o.driver.car)+(o.driver.trips?" · "+o.driver.trips+" заказов":"")+"</div>"+(o.driver.plate?'<span class="plate">'+esc(o.driver.plate)+"</span>":"")+'</div><a class="call" href="tel:'+String(o.driver.phone).replace(/[^+\d]/g,"")+'">📞</a></div>':"")+
-  '<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+o.price+" сом</b></div>"+
+  '<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.price?o.price+" сом":"Бесплатно")+"</b></div>"+
   (k==="food"?'<div class="sm mut">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+" · доставка "+o.fee+" сом</div>":"")+(k==="courier"?'<div class="sm mut">'+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+
-  (o.disc?'<div class="sm" style="color:var(--ok)">Скидка '+o.disc+" сом (промокод "+esc(o.promo)+")</div>":"")+
-  (o.status==="done"?'<div class="mut" style="text-align:center">Оцените заказ</div><div class="st" id="st" style="text-align:center"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>':"")+
+  (o.disc?'<div class="sm okt">Скидка '+o.disc+" сом (промокод "+esc(o.promo)+")</div>":"")+
+  (o.status==="done"?'<div class="h" style="text-align:center">Оцените '+(k==="taxi"?"поездку":"заказ")+'</div><div class="st" id="st" style="text-align:center"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>':"")+
   (end?'<button class="btn" id="fin">Готово</button>':(o.status==="riding"?"":'<button class="btn sec" id="cx">Отменить заказ</button>')));
  if(lastSt!==o.status){lastSt=o.status;var pts=[o.fl,o.tl];if(o.dpos)pts.push(o.dpos);map.fitBounds(pts,{paddingTopLeft:[40,80],paddingBottomRight:[40,380]})}
  var cx=$("cx");if(cx)cx.onclick=function(){if(curId)fs.collection("orders").doc(curId).update({status:"cancelled"}).catch(function(){})};
@@ -481,26 +513,27 @@ function render(o){state="ride";$("pin").classList.add("hid");put("a",o.fl,K(o)=
 
 /* ---------- водитель / курьер (только одобренные) ---------- */
 var uL=null,uM=null,gp=null,my=null,myId=null,lastSend=0;
+var WAIT='<div class="spin"></div><div class="mut" style="text-align:center">Ждём заказы. Оставайтесь на этом экране</div>';
 function okKind(o){var k=K(o);return me.drv&&me.drv.kind==="courier"?(k==="food"||k==="courier"):k==="taxi"}
 function myStats(cb){fs.collection("orders").where("driver.id","==",uid).get().then(function(q){var t0=new Date().setHours(0,0,0,0),n=0,sum=0,rs=0,rn=0,all=0;
  q.forEach(function(x){var o=x.data();if(o.status!=="done")return;all++;if(o.rating){rs+=o.rating;rn++}if(o.created>=t0){n++;sum+=(o.fee!=null?o.fee:o.price)}});
  cb({n:n,sum:sum,all:all,rc:rn,rating:rn?Math.round(rs/rn*10)/10:0})}).catch(function(){cb({n:0,sum:0,all:0,rc:0,rating:0,err:1})})}
 function rtxt(s){return s.err?"не удалось загрузить":s.rating?"★ "+s.rating+" ("+s.rc+" оц.)":"пока нет оценок"}
 function dHome(){state="d";$("pin").classList.add("hid");clearMap();var d=me.drv;
- sheet('<b style="font-size:21px">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</b><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div><div class="box" id="stat"><span class="mut">Считаем заработок…</span></div><button class="btn ok" id="on">Выйти на линию</button>');
+ sheet('<div class="big">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</div><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div><div class="box" id="stat"><span class="mut">Считаем заработок…</span></div><div class="sm mut">Нажмите кнопку, чтобы начать получать заказы</div><button class="btn ok" id="on">▶ Выйти на линию</button>');
  $("on").onclick=dLine;
  myStats(function(s){var e=$("stat");if(e)e.innerHTML='<div class="row"><span class="mut">Сегодня</span><b>'+s.n+" заказов · "+s.sum+' сом</b></div><div class="row"><span class="mut">Рейтинг</span><b>'+rtxt(s)+'</b></div><div class="row"><span class="mut">Всего заказов</span><b>'+s.all+"</b></div>"})}
 function track(){if(gp!==null||!navigator.geolocation)return;gp=navigator.geolocation.watchPosition(function(p){my=[p.coords.latitude,p.coords.longitude];if(role!=="d")return;if(!myId)put("d",my,"🚕");
  if(myId&&Date.now()-lastSend>5000){lastSend=Date.now();fs.collection("orders").doc(myId).update({dpos:my}).catch(function(){})}},function(){},{enableHighAccuracy:true})}
 function dLine(){track();if(my)map.setView(my,15);
- sheet('<div class="row"><b style="font-size:21px">Вы на линии</b><span style="color:var(--ok)">● онлайн</span></div><div id="ol" class="mut">Ждём заказы…</div><button class="btn sec" id="off">Уйти с линии</button>');
+ sheet('<div class="row"><div class="big">Вы на линии</div><span class="okt">● онлайн</span></div><div id="ol" class="mut">'+WAIT+'</div><button class="btn sec" id="off">⏸ Уйти с линии</button>');
  $("off").onclick=function(){if(uL){uL();uL=null}dHome()};
  $("off").insertAdjacentHTML("beforebegin",'<div class="box" id="myR">Рейтинг: …</div>');
  myStats(function(s){var e=$("myR");if(e)e.innerHTML="Ваш рейтинг: <b>"+rtxt(s)+"</b>"});
  if(uL)uL();uL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){var now=Date.now(),h="";
   s.docs.forEach(function(x){var o=x.data(),w=o.when||0;if(o.pid===uid||!okKind(o))return;if(w?(w-now>3600000||now-w>1800000):(now-o.created>600000))return;var k=K(o);
-   h+='<div class="res" style="display:block"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+(k==="food"?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
-  var e=$("ol");if(!e)return;e.innerHTML=h||"Ждём заказы…";
+   h+='<div class="res" style="display:block"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+(k==="food"?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
+  var e=$("ol");if(!e)return;e.innerHTML=h||WAIT;
   document.querySelectorAll("#ol button").forEach(function(b){b.onclick=function(){accept(b.dataset.id)}})},function(e){var el=$("ol");if(el)el.textContent="Ошибка: "+(e.code||e.message)})}
 function accept(id){var ref=fs.collection("orders").doc(id),d=me.drv;
  myStats(function(s){var info={name:d.name,car:d.car,plate:d.plate||"",phone:d.phone,id:uid,rating:s.rating,trips:s.all,avatar:(me.prof&&me.prof.avatar)||d.avatar||""};
@@ -509,7 +542,7 @@ function accept(id){var ref=fs.collection("orders").doc(id),d=me.drv;
   .catch(function(){alert("Заказ уже занят")})})}
 function dAct(o){clearMap();var k=K(o);put("a",o.fl,k==="food"?"🍽":"📍");put("b",o.tl,"🏁");if(my)put("d",my,"🚕");
  var N=k==="taxi"?{accepted:["Едете к пассажиру","Я на месте","arrived"],arrived:["Ждёте пассажира","Начать поездку","riding"],riding:["Поездка идёт","Завершить поездку","done"]}:{accepted:["Едете за заказом","Я на месте","arrived"],arrived:["Забираете заказ","Заказ у меня, еду","riding"],riding:["Везёте заказ","Доставил","done"]},n=N[o.status],tgt=o.status==="riding"?o.tl:o.fl,ix=ORD.indexOf(o.status);
- sheet('<b style="font-size:21px">'+(n?n[0]:(o.status==="done"?"Заказ завершён ✔":"Заказ отменён"))+'</b><div class="steps">'+ORD.map(function(s,i){return'<i class="'+(i<=ix?"on":"")+'"></i>'}).join("")+'</div><div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.fee!=null?o.fee:o.price)+' сом</b></div><div class="row">'+avH(o.pavatar,o.pname||o.pcontact,"sav")+'<div class="mut sm" style="flex:1">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+" · "+esc(o.pay)+"</div></div>"+
+ sheet('<div class="big">'+(n?n[0]:(o.status==="done"?"Заказ завершён ✔":"Заказ отменён"))+'</div>'+stepsH(ix,k)+'<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.fee!=null?o.fee:o.price)+' сом</b></div>'+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+'<div class="row">'+avH(o.pavatar,o.pname||o.pcontact,"sav")+'<div class="mut sm" style="flex:1">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+" · "+esc(o.pay)+"</div></div>"+
   (k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+' · получатель <a href="tel:'+esc(o.rphone)+'">'+esc(o.rphone)+"</a></div>":"")+(k==="food"?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>"+(o.pay==="Наличные"?'<div class="sm" style="color:#e08a00">Принять наличными: '+o.price+" сом</div>":""):"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+
   (n?'<a class="btn sec" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+Number(tgt[0])+","+Number(tgt[1])+'">🧭 Проложить маршрут</a><button class="btn ok" id="nx">'+n[1]+"</button>"+(o.status==="riding"?"":'<button class="btn sec" id="dc">Отменить заказ</button>'):'<button class="btn" id="bk">К списку заказов</button>'));
  map.fitBounds([o.fl,o.tl],{paddingTopLeft:[40,80],paddingBottomRight:[40,380]});
