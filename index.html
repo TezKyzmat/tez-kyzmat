@@ -224,7 +224,7 @@ function checkProfile(cb){fs.doc("users/"+uid).get().then(function(s){me.prof=s.
 function gateShow(){$("login").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("gate").classList.remove("hid")}
 function enterApp(){$("login").classList.add("hid");$("gate").classList.add("hid");$("menuBtn").classList.remove("hid");map.invalidateSize();setRole("p")}
 
-function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerUid","==",uid).get().catch(function(){return null})]).then(function(r){
+function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerEmail","==",(contact||"").toLowerCase()).get().catch(function(){return null})]).then(function(r){
  me.drv=r[0]&&r[0].exists?r[0].data():null;var a=r[1];me.admEx=!!(a&&a.exists);me.adm=!!(a&&a.exists&&a.data().uid===uid);
  var q=r[2];me.rest=q&&!q.empty?Object.assign({id:q.docs[0].id},q.docs[0].data()):null;if(cb)cb()})}
 auth.onAuthStateChanged(function(u){
@@ -273,7 +273,7 @@ function buildMenu(){var m=$("menu"),d=me.drv,nm=(me.prof&&me.prof.name)||contac
  else if(d&&d.status==="rejected")h+='<div class="box">❌ Заявка отклонена'+(d.note?": "+esc(d.note):"")+'</div><button class="btn" id="mG">Подать заявку заново</button>';
  else if(d&&d.status==="blocked")h+='<div class="box">⛔ Аккаунт водителя заблокирован</div>';
  else h+='<button class="btn" id="mG">🚕 Стать водителем или курьером</button>';
- h+='<button class="btn sec" id="mRest">'+(me.rest?"🍽 Мой ресторан ("+(me.rest.status==="approved"?"активен":me.rest.status==="pending"?"на проверке":"отклонён")+")":"🍽 Открыть свой ресторан")+"</button>";
+ if(me.rest)h+='<button class="btn sec" id="mRest">🍽 Мой ресторан ('+(me.rest.status==="approved"?"активен":me.rest.status==="pending"?"на проверке":"отклонён")+")</button>";
  if(me.adm)h+='<button class="btn sec" id="mA">🛠 Админ-панель</button>';
  if(!me.admEx)h+='<button class="btn sec" id="mC">👑 Я владелец: стать администратором</button>';
  h+='<div class="h">Заказы</div><button class="btn sec" id="mM">📋 Мои заказы</button>';
@@ -317,16 +317,10 @@ function regOpen(){var d=me.drv||{};rg={face:d.face||"",lic:d.lic||"",sts:d.sts|
   $("rs").disabled=true;
   fs.doc("drivers/"+uid).set(doc).then(function(){me.drv=doc;ovClose();alert("Заявка отправлена. После проверки администратором вы получите доступ в меню.")}).catch(function(e){$("rs").disabled=false;$("re").textContent="Ошибка: "+(e.code||e.message)})}}
 
-/* ---------- ресторан владельца ---------- */
-function restForm(){
- ov("Открыть ресторан",'<div class="sm mut">Заполните данные. После проверки администратором заведение появится в разделе «Еда», и вы сможете добавлять блюда.</div><input id="rn" placeholder="Название ресторана или кафе"><input id="rc2" placeholder="Категория (например: Бургеры, Национальная кухня)"><div class="err" id="rfe"></div><button class="btn" id="rpick">Далее: выбрать адрес на карте</button>');
- $("rpick").onclick=function(){var n=$("rn").value.trim(),c=$("rc2").value.trim();if(!n){$("rfe").textContent="Введите название";return}
-  ovClose();pick=function(x){pick=null;var doc={name:n,cat:c,lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"pending",ownerUid:uid,ownerEmail:contact,created:Date.now()};
-   fs.collection("restaurants").add(doc).then(function(r){me.rest=Object.assign({id:r.id},doc);alert("Заявка отправлена. После проверки ресторан появится в «Еде».");restOpen()}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
-  openSearch("Адрес ресторана")}}
-function restOpen(){var r=me.rest;if(!r){restForm();return}
- if(r.status==="pending"){ov("Мой ресторан",'<div class="box">⏳ Заявка «'+esc(r.name)+'» на проверке</div>');return}
- if(r.status==="rejected"){ov("Мой ресторан",'<div class="box">❌ Заявка отклонена'+(r.note?": "+esc(r.note):"")+'</div><div class="sm mut">Напишите администратору, чтобы подать заявку снова.</div>');return}
+/* ---------- ресторан (его создаёт админ и назначает владельца по почте) ---------- */
+function restOpen(){var r=me.rest;if(!r)return;
+ if(r.status==="pending"){ov("Мой ресторан",'<div class="box">⏳ Заведение «'+esc(r.name)+'» на проверке</div>');return}
+ if(r.status==="rejected"){ov("Мой ресторан",'<div class="box">❌ Заведение отклонено'+(r.note?": "+esc(r.note):"")+'</div><div class="sm mut">Напишите администратору.</div>');return}
  var m=r.menu||[];
  ov("Мой ресторан",'<b style="font-size:18px">'+esc(r.name)+'</b><div class="sm mut">'+esc(r.cat||"")+" · "+esc(r.addr||"")+'</div><button class="btn '+(r.open===false?"ok":"sec")+'" id="ro">'+(r.open===false?"Открыть приём заказов":"Приостановить приём заказов")+'</button>'+
   '<div class="box"><b>Меню</b>'+(m.length?m.map(function(d,i){return'<div class="row"><span>'+esc(d.n)+" — "+d.p+' сом</span><button class="chip" data-rm="'+i+'">✖</button></div>'}).join(""):'<div class="sm mut">Пока пусто. Добавьте первое блюдо.</div>')+
@@ -352,15 +346,19 @@ function admD(){$("ad").innerHTML='<div class="chips">'+Object.keys(ST).map(func
    (d.status==="pending"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">✔ Одобрить</button><button class="btn bad" data-u="'+d.id+'" data-s="rejected">✖ Отклонить</button>':"")+(d.status==="approved"?'<button class="btn bad" data-u="'+d.id+'" data-s="blocked">Заблокировать</button>':"")+(d.status==="rejected"||d.status==="blocked"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">Одобрить</button>':"")+"</div>"}).join(""):'<div class="mut">Пусто</div>';
   document.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){var s=b.dataset.s,note="";if(s==="rejected"||s==="blocked"){note=prompt("Причина (увидит водитель)")||""}
    fs.doc("drivers/"+b.dataset.u).update({status:s,note:note}).then(admD).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}})}).catch(function(e){$("dl").textContent="Ошибка: "+(e.code||e.message)})}
-function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавить заведение</button><div id="rl2" class="mut" style="margin-top:10px">Загрузка…</div>';
+function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавить заведение</button><div class="sm mut" style="margin-top:6px">Создайте заведение и укажите почту владельца. Пользователь с этой почтой увидит в меню пункт «Мой ресторан» и сможет вести меню.</div><div id="rl2" class="mut" style="margin-top:10px">Загрузка…</div>';
  $("ra").onclick=function(){var n=prompt("Название заведения");if(!n)return;var c=prompt("Категория (например: Бургеры, Национальная кухня)")||"";
-  pick=function(x){pick=null;fs.collection("restaurants").add({name:n.trim(),cat:c.trim(),lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"approved",created:Date.now()}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};openSearch("Адрес заведения")};
+  var em=(prompt("Почта владельца (он должен быть зарегистрирован). Можно оставить пустым")||"").trim().toLowerCase();
+  if(em&&em.indexOf("@")<0){alert("Неверная почта");return}
+  pick=function(x){pick=null;fs.collection("restaurants").add({name:n.trim(),cat:c.trim(),lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"approved",ownerEmail:em,created:Date.now()}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};openSearch("Адрес заведения")};
  fs.collection("restaurants").get().then(function(q){var a=[],p=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.status==="pending")p.push(d);else a.push(d)});
-  var pend=p.length?'<div class="box"><b>Заявки ресторанов</b>'+p.map(function(d){return'<div class="box"><b>'+esc(d.name)+'</b> <span class="mut sm">'+esc(d.cat)+'</span><div class="sm mut">'+esc(d.addr)+" · "+esc(d.ownerEmail)+'</div><button class="btn ok" data-ap="'+d.id+'">✔ Одобрить</button><button class="btn bad" data-rj="'+d.id+'">✖ Отклонить</button></div>'}).join("")+"</div>":"";
-  $("rl2").className="";$("rl2").innerHTML=pend+(a.length?a.map(function(r){return'<div class="box"><b>'+esc(r.name)+'</b> <span class="mut sm">'+esc(r.cat)+'</span><div class="sm mut">'+esc(r.addr)+"</div>"+(r.menu||[]).map(function(d,i){return'<div class="row"><span>'+esc(d.n)+" — "+d.p+' сом</span><button class="chip" data-x="'+r.id+'" data-i="'+i+'">✖</button></div>'}).join("")+'<button class="btn sec" data-d="'+r.id+'">+ Добавить блюдо</button><button class="btn sec" data-o="'+r.id+'" data-v="'+(r.open===false?"1":"0")+'">'+(r.open===false?"Показать в приложении":"Скрыть из приложения")+'</button><button class="btn bad" data-r="'+r.id+'">Удалить заведение</button></div>'}).join(""):'<div class="mut">Заведений пока нет</div>');
+  var pend=p.length?'<div class="box"><b>Старые заявки ресторанов</b>'+p.map(function(d){return'<div class="box"><b>'+esc(d.name)+'</b> <span class="mut sm">'+esc(d.cat)+'</span><div class="sm mut">'+esc(d.addr)+" · "+esc(d.ownerEmail)+'</div><button class="btn ok" data-ap="'+d.id+'">✔ Одобрить</button><button class="btn bad" data-rj="'+d.id+'">✖ Отклонить</button></div>'}).join("")+"</div>":"";
+  $("rl2").className="";$("rl2").innerHTML=pend+(a.length?a.map(function(r){return'<div class="box"><b>'+esc(r.name)+'</b> <span class="mut sm">'+esc(r.cat)+'</span><div class="sm mut">'+esc(r.addr)+'</div><div class="sm">'+(r.ownerEmail?"👤 Владелец: "+esc(r.ownerEmail):"👤 Владелец не назначен")+"</div>"+(r.menu||[]).map(function(d,i){return'<div class="row"><span>'+esc(d.n)+" — "+d.p+' сом</span><button class="chip" data-x="'+r.id+'" data-i="'+i+'">✖</button></div>'}).join("")+'<button class="btn sec" data-ow="'+r.id+'">'+(r.ownerEmail?"Сменить владельца":"Назначить владельца")+'</button>'+(r.ownerEmail?'<button class="btn sec" data-ow0="'+r.id+'">Снять владельца</button>':"")+'<button class="btn sec" data-d="'+r.id+'">+ Добавить блюдо</button><button class="btn sec" data-o="'+r.id+'" data-v="'+(r.open===false?"1":"0")+'">'+(r.open===false?"Показать в приложении":"Скрыть из приложения")+'</button><button class="btn bad" data-r="'+r.id+'">Удалить заведение</button></div>'}).join(""):'<div class="mut">Заведений пока нет</div>');
   var byId={};a.concat(p).forEach(function(r){byId[r.id]=r});
   document.querySelectorAll("[data-ap]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.ap).update({status:"approved"}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
-  document.querySelectorAll("[data-rj]").forEach(function(b){b.onclick=function(){var note=prompt("Причина (увидит владелец)")||"";fs.doc("restaurants/"+b.dataset.rj).update({status:"rejected",note:note}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
+  document.querySelectorAll("[data-rj]").forEach(function(b){b.onclick=function(){var note=prompt("Причина")||"";fs.doc("restaurants/"+b.dataset.rj).update({status:"rejected",note:note}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
+  document.querySelectorAll("[data-ow]").forEach(function(b){b.onclick=function(){var em=(prompt("Почта владельца (он должен быть зарегистрирован)")||"").trim().toLowerCase();if(!em)return;if(em.indexOf("@")<0){alert("Неверная почта");return}fs.doc("restaurants/"+b.dataset.ow).update({ownerEmail:em}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
+  document.querySelectorAll("[data-ow0]").forEach(function(b){b.onclick=function(){if(confirm("Снять владельца? Он потеряет доступ к ресторану."))fs.doc("restaurants/"+b.dataset.ow0).update({ownerEmail:""}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
   document.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){var n=prompt("Название блюда");if(!n)return;var p=parseInt(prompt("Цена в сомах"),10);if(!p)return;fs.doc("restaurants/"+b.dataset.d).update({menu:firebase.firestore.FieldValue.arrayUnion({n:n.trim(),p:p})}).then(admR)}});
   document.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){var dish=byId[b.dataset.x].menu[+b.dataset.i];fs.doc("restaurants/"+b.dataset.x).update({menu:firebase.firestore.FieldValue.arrayRemove(dish)}).then(admR)}});
   document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.o).update({open:b.dataset.v==="1"}).then(admR)}});
