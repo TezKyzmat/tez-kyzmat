@@ -24,8 +24,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.
 .rb{position:absolute;right:14px;top:-58px;width:46px;height:46px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #menuBtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:1000;height:46px;padding:0 18px;border-radius:23px;border:0;background:var(--ac);color:#14181f;font:700 16px -apple-system,system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #menu{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:1100;background:var(--bg);border-radius:20px;padding:16px;max-height:72vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-#srch,#login,#ov{position:fixed;inset:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 24px;overflow:auto}
-#ov{z-index:2500}#srch{z-index:2800}#login{z-index:3000}
+#srch,#login,#ov,#gate{position:fixed;inset:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 24px;overflow:auto}
+#ov{z-index:2500}#srch{z-index:2800}#login{z-index:3000}#gate{z-index:3200}
 input,select,textarea{width:100%;padding:14px;border-radius:14px;border:2px solid transparent;background:var(--sh);color:var(--tx);font:inherit;margin:5px 0;outline:0}
 input:focus{border-color:var(--ac)}
 .to{display:flex;align-items:center;gap:10px;background:var(--sh);border-radius:16px;padding:15px;margin:10px 0;font-weight:600}
@@ -61,6 +61,8 @@ input:focus{border-color:var(--ac)}
 .pic{width:100%;border-radius:12px;margin-top:8px}
 .badge{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--sh)}
 .warn{color:#dc2626;font-size:13px;font-weight:600}
+.cons{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0}
+.cons input{width:auto;margin:3px 0 0 0}
 </style>
 </head>
 <body>
@@ -83,20 +85,29 @@ input:focus{border-color:var(--ac)}
 
 <div id="login">
  <h2 style="margin:8px 0 14px;font-size:26px">🚕 Tez Kyzmat</h2>
- <div class="tabs"><button class="btn" id="lmE">E-mail</button><button class="btn sec" id="lmP">Телефон</button></div>
- <div id="lE">
-  <input id="email" type="email" inputmode="email" placeholder="Почта" autocomplete="email">
-  <input id="pw" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
-  <button class="btn" id="eIn">Войти</button>
-  <button class="btn sec" id="eUp">Создать аккаунт</button>
-  <button class="btn sec" id="eReset">Забыл пароль</button>
+ <input id="email" type="email" inputmode="email" placeholder="Почта" autocomplete="email">
+ <input id="pw" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
+ <button class="btn" id="eIn">Войти</button>
+ <button class="btn sec" id="eUp">Регистрация</button>
+ <button class="btn sec" id="eReset">Забыл пароль</button>
+ <div id="regBox" class="hid">
+  <div class="box"><b>Фото лица</b><div class="sm mut">Сфотографируйте лицо: без очков и головного убора, при дневном свете. Фото нужно для проверки аккаунта.</div>
+   <input id="rf" type="file" accept="image/*" capture="user"><div id="rfs" class="sm"></div></div>
+  <label class="cons"><input id="rcons" type="checkbox"><span>Согласен, что почта, телефон и фото лица используются только для проверки аккаунта и безопасности поездок</span></label>
+  <button class="btn ok" id="rgo">Зарегистрироваться</button>
  </div>
- <div id="lP" class="hid">
-  <input id="phone" type="tel" inputmode="tel" value="+996" autocomplete="tel">
-  <button class="btn" id="sendCode">Получить SMS-код</button>
-  <div id="codeBox" class="hid"><input id="code" inputmode="numeric" maxlength="6" placeholder="Код из SMS"><button class="btn" id="confirm">Войти</button></div>
- </div>
- <div class="err" id="lerr"></div><div id="rc"></div>
+ <div class="err" id="lerr"></div>
+</div>
+
+<div id="gate" class="hid">
+ <h2 style="margin:8px 0 6px;font-size:24px">Завершите регистрацию</h2>
+ <div class="sm mut">Для продолжения нужно фото вашего лица. Без него приложение не откроется.</div>
+ <div class="box"><b>Фото лица</b><div class="sm mut">Без очков и головного убора, при дневном свете</div>
+  <input id="gf" type="file" accept="image/*" capture="user"><div id="gfs" class="sm"></div></div>
+ <label class="cons"><input id="gcons" type="checkbox"><span>Согласен, что почта, телефон и фото лица используются только для проверки аккаунта и безопасности поездок</span></label>
+ <button class="btn ok" id="ggo">Продолжить</button>
+ <button class="btn sec" id="gout">Выйти</button>
+ <div class="err" id="gerr"></div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -117,6 +128,7 @@ function ov(t,h){$("ovt").textContent=t;$("ovc").innerHTML=h;$("ov").classList.r
 function ovClose(){$("ov").classList.add("hid")}
 $("ovx").onclick=ovClose;
 function img(s,t){return typeof s==="string"&&s.indexOf("data:image/")===0?'<div class="sm mut" style="margin-top:8px">'+t+'</div><img class="pic" src="'+s+'">':""}
+function comp(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=r.result};r.readAsDataURL(file)}
 
 var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["Bishkek Park",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836]];
 var TAR=[{n:"Эконом",e:"🚗",b:60,k:17,m:1},{n:"Комфорт",e:"🚘",b:90,k:23,m:1.15},{n:"Бизнес",e:"🚙",b:150,k:34,m:1.3}];
@@ -130,32 +142,54 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribu
 var mk={},line=null;
 function put(k,ll,e){if(mk[k])map.removeLayer(mk[k]);mk[k]=L.marker(ll,{icon:L.divIcon({html:e,className:"em",iconSize:[30,30],iconAnchor:[15,28]})}).addTo(map)}
 function clearMap(){["a","b","d"].forEach(function(k){if(mk[k]){map.removeLayer(mk[k]);mk[k]=null}});if(line){map.removeLayer(line);line=null}}
-function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],17)},function(){alert("Разрешите доступ к геолокации в настройках Safari")},{timeout:8000})}
+function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],17)},function(){alert("Разрешите доступ к геолокации в настройках браузера")},{timeout:8000})}
 $("loc").onclick=locate;
 
-/* ---------- вход ---------- */
-var uid=null,contact="",role="p",rcv=null,conf=null,me={drv:null,adm:false,admEx:true,rest:null};
+/* ---------- вход и регистрация (только почта) ---------- */
+var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,rest:null,prof:null};
 function lerr(m){$("lerr").textContent=m||""}
-$("lmE").onclick=function(){$("lmE").className="btn";$("lmP").className="btn sec";$("lE").classList.remove("hid");$("lP").classList.add("hid");lerr()};
-$("lmP").onclick=function(){$("lmP").className="btn";$("lmE").className="btn sec";$("lP").classList.remove("hid");$("lE").classList.add("hid");lerr()};
-var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Создать аккаунт»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Этот способ входа не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
+var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Регистрация»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Вход по почте не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
 function eerr(e){lerr(EM[e.code]||("Ошибка: "+(e.code||e.message)))}
 $("eIn").onclick=function(){lerr();auth.signInWithEmailAndPassword($("email").value.trim(),$("pw").value).catch(eerr)};
-$("eUp").onclick=function(){lerr();auth.createUserWithEmailAndPassword($("email").value.trim(),$("pw").value).catch(eerr)};
+$("eUp").onclick=function(){lerr();$("regBox").classList.toggle("hid")};
 $("eReset").onclick=function(){var m=$("email").value.trim();if(!m){lerr("Введите почту");return}auth.sendPasswordResetEmail(m).then(function(){lerr("Письмо для сброса отправлено на "+m)}).catch(eerr)};
-$("sendCode").onclick=function(){var p=$("phone").value.replace(/[\s()-]/g,"");
- if(!/^\+996\d{9}$/.test(p)){lerr("Формат номера: +996XXXXXXXXX");return}
- lerr();$("sendCode").disabled=true;try{if(rcv)rcv.clear()}catch(x){}
- $("rc").innerHTML="";var el=document.createElement("div");$("rc").appendChild(el);rcv=new firebase.auth.RecaptchaVerifier(el,{size:"invisible"});
- auth.signInWithPhoneNumber(p,rcv).then(function(c){conf=c;$("codeBox").classList.remove("hid");$("sendCode").disabled=false})
- .catch(function(e){$("sendCode").disabled=false;lerr("Не удалось отправить SMS: "+(e.code||e.message));try{rcv.clear()}catch(x){}rcv=null})};
-$("confirm").onclick=function(){if(conf)conf.confirm($("code").value.trim()).catch(function(){lerr("Неверный код")})};
+$("rf").onchange=function(){var f=this.files[0];if(!f)return;$("rfs").textContent="Обрабатываем…";comp(f,function(u){regFace=u;$("rfs").textContent="✔ фото загружено"})};
+$("rgo").onclick=function(){var em=$("email").value.trim(),pw=$("pw").value;
+ if(!em||pw.length<6){lerr("Введите почту и пароль (минимум 6 символов)");return}
+ if(!regFace){lerr("Сфотографируйте лицо");return}
+ if(!$("rcons").checked){lerr("Нужно согласие на обработку данных");return}
+ $("rgo").disabled=true;regBusy=true;
+ auth.createUserWithEmailAndPassword(em,pw).then(function(c){return fs.doc("users/"+c.user.uid).set({email:em,face:regFace,consent:true,created:Date.now()})})
+ .then(function(){regBusy=false;regFace="";$("rgo").disabled=false;checkProfile(function(ok){if(ok)enterApp();else gateShow()})})
+ .catch(function(e){regBusy=false;$("rgo").disabled=false;eerr(e)})};
+
+/* ---------- экран «Завершите регистрацию» (фото лица) ---------- */
+$("gf").onchange=function(){var f=this.files[0];if(!f)return;$("gfs").textContent="Обрабатываем…";comp(f,function(u){gFace=u;$("gfs").textContent="✔ фото загружено"})};
+$("ggo").onclick=function(){if(!gFace){$("gerr").textContent="Сделайте фото лица";return}
+ if(!$("gcons").checked){$("gerr").textContent="Нужно согласие на обработку данных";return}
+ $("ggo").disabled=true;
+ fs.doc("users/"+uid).set({email:contact,face:gFace,consent:true,created:Date.now()},{merge:true})
+ .then(function(){gFace="";$("ggo").disabled=false;checkProfile(function(ok){if(ok)enterApp();else gateShow()})})
+ .catch(function(e){$("ggo").disabled=false;$("gerr").textContent="Ошибка: "+(e.code||e.message)})};
+$("gout").onclick=function(){auth.signOut()};
+
+function checkProfile(cb){fs.doc("users/"+uid).get().then(function(s){me.prof=s.exists?s.data():null;cb(!!(me.prof&&me.prof.face))}).catch(function(){me.prof=null;cb(false)})}
+function gateShow(){$("login").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("gate").classList.remove("hid")}
+function enterApp(){$("login").classList.add("hid");$("gate").classList.add("hid");$("menuBtn").classList.remove("hid");map.invalidateSize();setRole("p")}
+
 function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerUid","==",uid).get().catch(function(){return null})]).then(function(r){
  me.drv=r[0]&&r[0].exists?r[0].data():null;var a=r[1];me.admEx=!!(a&&a.exists);me.adm=!!(a&&a.exists&&a.data().uid===uid);
  var q=r[2];me.rest=q&&!q.empty?Object.assign({id:q.docs[0].id},q.docs[0].data()):null;if(cb)cb()})}
 auth.onAuthStateChanged(function(u){
- if(u){uid=u.uid;contact=u.phoneNumber||u.email||"";$("login").classList.add("hid");$("menuBtn").classList.remove("hid");map.invalidateSize();loadMe();setRole("p")}
- else{uid=null;stopAll();me={drv:null,adm:false,admEx:true,rest:null};$("login").classList.remove("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");ovClose()}});
+ if(u){uid=u.uid;contact=u.email||"";if(regBusy)return;$("login").classList.add("hid");
+  checkProfile(function(ok){if(ok)enterApp();else gateShow()});}
+ else{uid=null;stopAll();me={drv:null,adm:false,admEx:true,rest:null,prof:null};$("login").classList.remove("hid");$("gate").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");ovClose()}});
+
+/* ---------- телефон при заказе ---------- */
+function needPhone(cb){var p=me.prof&&me.prof.phone;if(p){cb(p);return}
+ ov("Ваш номер телефона",'<div class="sm mut">Укажите номер. По нему водитель или курьер свяжется с вами.</div><input id="pn" type="tel" inputmode="tel" value="+996"><div class="err" id="pe"></div><button class="btn" id="ps">Сохранить и продолжить</button>');
+ $("ps").onclick=function(){var v=$("pn").value.replace(/[\s()-]/g,"");if(!/^\+996\d{9}$/.test(v)){$("pe").textContent="Формат: +996XXXXXXXXX";return}
+  fs.doc("users/"+uid).set({phone:v},{merge:true}).then(function(){me.prof=Object.assign(me.prof||{},{phone:v});ovClose();cb(v)}).catch(function(e){$("pe").textContent="Ошибка: "+(e.code||e.message)})}}
 
 /* ---------- сохранённое ---------- */
 var saved=jl("taxiSaved",{}),recent=jl("taxiRecent",[]),hist=jl("taxiHist",[]),pick=null;
@@ -164,7 +198,7 @@ function pickMode(key,name){pick=function(x){saved[key]=x;save("taxiSaved",JSON.
 
 /* ---------- меню ---------- */
 $("menuBtn").onclick=function(){var m=$("menu");if(!m.classList.contains("hid")){m.classList.add("hid");return}m.classList.remove("hid");m.innerHTML='<div class="mut">Загрузка…</div>';loadMe(buildMenu)};
-function buildMenu(){var m=$("menu"),d=me.drv,h='<div class="mut sm">'+esc(contact)+"</div>";
+function buildMenu(){var m=$("menu"),d=me.drv,h='<div class="mut sm">'+esc(contact)+" · тел.: "+esc((me.prof&&me.prof.phone)||"не указан")+"</div>";
  if(d&&d.status==="approved")h+='<button class="btn" id="mR">'+(role==="p"?"🚕 Режим "+(d.kind==="courier"?"курьера":"водителя"):"🙋 Режим пассажира")+"</button>";
  else if(d&&d.status==="pending")h+='<div class="box">⏳ Ваша заявка водителя/курьера на проверке</div>';
  else if(d&&d.status==="rejected")h+='<div class="box">❌ Заявка отклонена'+(d.note?": "+esc(d.note):"")+'</div><button class="btn" id="mG">Подать заявку заново</button>';
@@ -188,7 +222,6 @@ function buildMenu(){var m=$("menu"),d=me.drv,h='<div class="mut sm">'+esc(conta
 
 /* ---------- регистрация водителя / курьера ---------- */
 var rg={face:"",lic:"",sts:"",car:""};
-function comp(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=r.result};r.readAsDataURL(file)}
 function photoBox(id,title,hint,key,req){return'<div class="box"><b>'+title+(req?' <span class="warn">*</span>':"")+'</b><div class="sm mut">'+hint+'</div><input id="'+id+'" type="file" accept="image/*"><div id="'+id+'s" class="sm">'+(rg[key]?"✔ загружено":"")+"</div></div>"}
 function bindPhoto(id,key){$(id).onchange=function(){var f=this.files[0];if(!f)return;var s=$(id+"s");s.textContent="Обрабатываем…";comp(f,function(u){rg[key]=u;s.textContent="✔ загружено"})}}
 function kindUI(){var t=$("r_k").value==="taxi";$("bx_sts").classList.toggle("hid",!t);
@@ -197,21 +230,19 @@ function kindUI(){var t=$("r_k").value==="taxi";$("bx_sts").classList.toggle("hi
 function regOpen(){var d=me.drv||{};rg={face:d.face||"",lic:d.lic||"",sts:d.sts||"",car:d.carPhoto||""};
  ov("Заявка водителя / курьера",'<div class="sm mut">Заполните данные и загрузите фото. Звёздочкой отмечены обязательные поля. Заявку проверит администратор.</div>'+
   '<select id="r_k"><option value="taxi">Водитель такси (авто)</option><option value="courier">Курьер (доставка)</option></select>'+
-  '<input id="r_n" placeholder="ФИО" value="'+esc(d.name||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||"")+'"><input id="r_c" placeholder="Машина (марка, модель, цвет) или транспорт" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер" value="'+esc(d.plate||"")+'">'+
-  photoBox("f_face","Ваше фото с лица (селфи)","Лицо хорошо видно, без очков и головного убора, при дневном свете","face",true)+
+  '<input id="r_n" placeholder="ФИО" value="'+esc(d.name||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||(me.prof&&me.prof.phone)||"")+'"><input id="r_c" placeholder="Машина (марка, модель, цвет) или транспорт" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер" value="'+esc(d.plate||"")+'">'+
   photoBox("f_lic","Водительские права или паспорт","Фото лицевой стороны, все данные читаются","lic",true)+
   '<div id="bx_sts">'+photoBox("f_sts","Техпаспорт или свидетельство о регистрации авто","Обе стороны, все данные читаются","sts",true)+"</div>"+
   '<div class="box"><b id="car_t"></b><div class="sm mut" id="car_h"></div><input id="f_car" type="file" accept="image/*"><div id="f_cars" class="sm">'+(rg.car?"✔ загружено":"")+"</div></div>"+
   '<div class="err" id="re"></div><button class="btn" id="rs">Отправить на проверку</button>');
  if(d.kind)$("r_k").value=d.kind;
  $("r_k").onchange=kindUI;kindUI();
- bindPhoto("f_face","face");bindPhoto("f_lic","lic");bindPhoto("f_sts","sts");bindPhoto("f_car","car");
+ bindPhoto("f_lic","lic");bindPhoto("f_sts","sts");bindPhoto("f_car","car");
  $("rs").onclick=function(){var n=$("r_n").value.trim(),p=$("r_p").value.trim(),c=$("r_c").value.trim(),pl=$("r_l").value.trim(),k=$("r_k").value,t=k==="taxi";
   if(!n||!p||!c){$("re").textContent="Заполните ФИО, телефон и описание транспорта";return}
-  if(!rg.face){$("re").textContent="Загрузите ваше фото с лица";return}
   if(!rg.lic){$("re").textContent="Загрузите водительские права или паспорт";return}
   if(t&&(!pl||!rg.sts||!rg.car)){$("re").textContent="Для такси нужны: госномер, техпаспорт и фото автомобиля";return}
-  var doc={name:n,phone:p,kind:k,car:c,plate:pl,face:rg.face,lic:rg.lic,sts:t?rg.sts:"",carPhoto:rg.car||"",status:"pending",note:"",email:contact,created:Date.now()};
+  var doc={name:n,phone:p,kind:k,car:c,plate:pl,face:(me.prof&&me.prof.face)||"",lic:rg.lic,sts:t?rg.sts:"",carPhoto:rg.car||"",status:"pending",note:"",email:contact,created:Date.now()};
   $("rs").disabled=true;
   fs.doc("drivers/"+uid).set(doc).then(function(){me.drv=doc;ovClose();alert("Заявка отправлена. После проверки администратором вы получите доступ в меню.")}).catch(function(e){$("rs").disabled=false;$("re").textContent="Ошибка: "+(e.code||e.message)})}}
 
@@ -264,7 +295,7 @@ function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавит�
   document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.o).update({open:b.dataset.v==="1"}).then(admR)}});
   document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){if(confirm("Удалить заведение?"))fs.doc("restaurants/"+b.dataset.r).delete().then(admR)}})}).catch(function(e){$("rl2").textContent="Ошибка: "+(e.code||e.message)})}
 function admO(){$("ad").innerHTML='<div id="ol2" class="mut">Загрузка…</div>';
- fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=o.kind||"taxi";h+='<div class="box"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом</div>"+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
+ fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=o.kind||"taxi";h+='<div class="box"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
   $("ol2").className="";$("ol2").innerHTML=h||"Заказов нет"}).catch(function(e){$("ol2").textContent="Ошибка: "+(e.code||e.message)})}
 
 /* ---------- адреса ---------- */
@@ -347,8 +378,8 @@ function tariff(){
  $("go").onclick=function(){cmt=$("cmt").value;payV=$("pay").value;whenSel=$("when").value;whenTime=$("wt").value;
   var w=0;if(whenSel==="1"&&whenTime){var p=whenTime.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<Date.now())d.setDate(d.getDate()+1);w=d.getTime()}
   var c2=calcP(TAR[tarI]);
-  makeOrder({kind:"taxi",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:c2.total,fee:c2.total,disc:c2.disc,promo:promo?promoCode:"",opts:opts.map(function(i){return OPTS[i][0]}),cmt:cmt.trim(),when:w,tariff:TAR[tarI].n,pay:payV});
-  opts=[];promo=null;promoCode="";promoMsg="";cmt="";whenSel="0";whenTime=""}}
+  var o={kind:"taxi",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:c2.total,fee:c2.total,disc:c2.disc,promo:promo?promoCode:"",opts:opts.map(function(i){return OPTS[i][0]}),cmt:cmt.trim(),when:w,tariff:TAR[tarI].n,pay:payV};
+  needPhone(function(){makeOrder(o);opts=[];promo=null;promoCode="";promoMsg="";cmt="";whenSel="0";whenTime=""})}}
 
 /* ---------- курьер ---------- */
 function cform(){
@@ -356,7 +387,8 @@ function cform(){
  function pr(){return Math.max(150,Math.round((100+20*R.km)*SZ[$("csz").value][1]/10)*10)}
  function upd(){$("cgo").textContent="Вызвать курьера · "+pr()+" сом"}upd();$("csz").onchange=upd;$("cback").onclick=idle;
  $("cgo").onclick=function(){var w=$("cwhat").value.trim(),rp=$("crp").value.trim();if(!w||!rp){alert("Укажите, что везём, и телефон получателя");return}
-  makeOrder({kind:"courier",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:pr(),fee:pr(),desc:w,rphone:rp,size:SZ[$("csz").value][0],cmt:$("ccm").value.trim(),tariff:"Курьер",pay:$("cpay").value})}}
+  var o={kind:"courier",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:pr(),fee:pr(),desc:w,rphone:rp,size:SZ[$("csz").value][0],cmt:$("ccm").value.trim(),tariff:"Курьер",pay:$("cpay").value};
+  needPhone(function(){makeOrder(o)})}}
 
 /* ---------- еда ---------- */
 var REST=[],cart={},cr=null,DA=null;
@@ -379,10 +411,11 @@ function fcheck(){var m=cr.menu||[],its=[],sum=0;m.forEach(function(d,i){if(cart
  sheet('<div class="row"><button class="chip" id="fb2">←</button><b>Оформление</b><span></span></div>'+its.map(function(i){return'<div class="row"><span>'+i.q+"× "+esc(i.n)+"</span><b>"+i.q*i.p+" сом</b></div>"}).join("")+'<div class="row mut"><span>Доставка ≈'+km.toFixed(1)+' км</span><span>'+fee+' сом</span></div><div class="row"><b>Итого</b><b>'+(sum+fee)+' сом</b></div><div class="box"><div class="mut sm">Адрес доставки</div><b id="dal">'+esc(DA.label)+'</b><button class="chip" id="dch" style="margin-top:8px">Изменить адрес</button></div><input id="fcm" placeholder="Комментарий (подъезд, этаж)"><select id="fpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><button class="btn" id="fgo">Заказать · '+(sum+fee)+' сом</button>');
  $("fb2").onclick=function(){foodMenu(cr)};
  $("dch").onclick=function(){pick=function(x){pick=null;DA={lat:x.lat,lng:x.lng,label:x.label};fcheck()};openSearch("Адрес доставки")};
- $("fgo").onclick=function(){makeOrder({kind:"food",rname:cr.name,from:cr.name+(cr.addr?", "+cr.addr:""),to:DA.label,fl:[cr.lat,cr.lng],tl:[DA.lat,DA.lng],km:km,items:its,sum:sum,price:sum+fee,fee:fee,cmt:$("fcm").value.trim(),tariff:"Еда",pay:$("fpay").value})}}
+ $("fgo").onclick=function(){var o={kind:"food",rname:cr.name,from:cr.name+(cr.addr?", "+cr.addr:""),to:DA.label,fl:[cr.lat,cr.lng],tl:[DA.lat,DA.lng],km:km,items:its,sum:sum,price:sum+fee,fee:fee,cmt:$("fcm").value.trim(),tariff:"Еда",pay:$("fpay").value};
+  needPhone(function(){makeOrder(o)})}}
 
 /* ---------- заказ ---------- */
-function makeOrder(o){o.status="searching";o.pid=uid;o.pcontact=contact;o.created=Date.now();o.driver=null;o.dpos=null;
+function makeOrder(o){o.status="searching";o.pid=uid;o.pcontact=(me.prof&&me.prof.phone)||contact;o.created=Date.now();o.driver=null;o.dpos=null;
  var ref=fs.collection("orders").doc();cur=o;rate=0;render(o);
  ref.set(o).then(function(){watch(ref.id)}).catch(function(e){alert("Не удалось создать заказ: "+(e.code||e.message));home()})}
 var TXT={searching:"Ищем водителя…",accepted:"Водитель едет к вам",arrived:"Водитель на месте",riding:"Вы в пути",done:"Поездка завершена",cancelled:"Заказ отменён"},ORD=["accepted","arrived","riding","done"];
