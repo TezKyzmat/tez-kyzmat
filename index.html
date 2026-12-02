@@ -90,6 +90,7 @@ input:disabled{opacity:.6}
 .tile b{display:block;font-size:16px;margin-top:4px}
 .tile small{color:var(--mut);font-size:12px}
 .tile.wide{grid-column:1/3}
+textarea{min-height:80px}
 </style>
 </head>
 <body>
@@ -189,6 +190,13 @@ function clearMap(){["a","b","d"].forEach(function(k){if(mk[k]){map.removeLayer(
 function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],17)},function(){alert("Разрешите доступ к геолокации в настройках браузера")},{timeout:8000})}
 $("loc").onclick=locate;
 
+/* ---------- комиссия и долг по наличным ---------- */
+function pct(){return me.pay&&me.pay.pct!=null?+me.pay.pct:15}
+function commOf(p){return Math.round((+p||0)*pct()/100)}
+/* все наличные заказы водителя, которые ещё не оплачены сервису */
+function cashOrders(did,cb){fs.collection("orders").where("driver.id","==",did).get().then(function(q){var a=[];q.forEach(function(x){var o=x.data();if(o.pay==="Наличные"&&!o.commPaid&&o.status!=="cancelled"&&o.status!=="searching"){o.ref=x.ref;a.push(o)}});cb(a)}).catch(function(){cb([])})}
+function debtOf(list){var s=0;list.forEach(function(o){s+=(o.comm!=null?o.comm:commOf(o.price))});return s}
+
 /* ---------- проверка фото лица ---------- */
 var FMp=null;
 function faceLoad(){if(typeof faceapi==="undefined")return Promise.reject();if(!FMp)FMp=faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/").catch(function(e){FMp=null;throw e});return FMp}
@@ -202,7 +210,7 @@ function faceCheck(url,cb){faceLoad().then(function(){var im=new Image();im.onlo
 function faceUp(f,st,set){set("");st.textContent="Обрабатываем…";comp(f,function(u){st.textContent="Проверяем лицо…";faceCheck(u,function(ok,m){if(ok){set(u);st.textContent="✔ лицо распознано"}else{set("");st.textContent="❌ "+m}})})}
 
 /* ---------- вход и регистрация ---------- */
-var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,places:[],prof:null};
+var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,places:[],prof:null,pay:{pct:15,req:""}};
 function lerr(m){$("lerr").textContent=m||""}
 var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Создать аккаунт»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Вход по почте не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
 function eerr(e){lerr(EM[e.code]||("Ошибка: "+(e.code||e.message)))}
@@ -233,13 +241,15 @@ function checkProfile(cb){fs.doc("users/"+uid).get().then(function(s){me.prof=s.
 function gateShow(){$("login").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("scr").classList.add("hid");$("gate").classList.remove("hid")}
 function enterApp(){$("login").classList.add("hid");$("gate").classList.add("hid");$("menuBtn").classList.remove("hid");map.invalidateSize();setRole("p")}
 
-function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerUid","==",uid).get().catch(function(){return null})]).then(function(r){
+function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerUid","==",uid).get().catch(function(){return null}),fs.doc("config/payment").get().catch(function(){return null})]).then(function(r){
  me.drv=r[0]&&r[0].exists?r[0].data():null;var a=r[1];me.admEx=!!(a&&a.exists);me.adm=!!(a&&a.exists&&a.data().uid===uid);
- var q=r[2],arr=[];if(q)q.forEach(function(x){var d=x.data();d.id=x.id;arr.push(d)});me.places=arr;if(cb)cb()})}
+ var q=r[2],arr=[];if(q)q.forEach(function(x){var d=x.data();d.id=x.id;arr.push(d)});me.places=arr;
+ me.pay=r[3]&&r[3].exists?Object.assign({pct:15,req:""},r[3].data()):{pct:15,req:""};
+ if(cb)cb()})}
 auth.onAuthStateChanged(function(u){
  if(u){uid=u.uid;contact=u.email||"";if(regBusy)return;$("login").classList.add("hid");
   checkProfile(function(ok){if(ok)enterApp();else gateShow()});}
- else{uid=null;stopAll();me={drv:null,adm:false,admEx:true,places:[],prof:null};$("login").classList.remove("hid");$("gate").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("scr").classList.add("hid");ovClose()}});
+ else{uid=null;stopAll();me={drv:null,adm:false,admEx:true,places:[],prof:null,pay:{pct:15,req:""}};$("login").classList.remove("hid");$("gate").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("scr").classList.add("hid");ovClose()}});
 
 /* ---------- телефон при заказе ---------- */
 function needPhone(cb){var p=me.prof&&me.prof.phone;if(p){cb(p);return}
@@ -404,6 +414,7 @@ function tariff(){
   '<div class="h">4. Когда подать машину</div><div class="row"><select id="when" style="flex:1"><option value="0">Сейчас</option><option value="1">Ко времени</option></select><input id="wt" type="time" style="flex:1" value="'+esc(whenTime)+'"></div>'+
   '<div class="h">5. Способ оплаты</div><select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select>'+
   '<div class="stk">'+(c.disc?'<div class="row"><span class="mut">Скидка по промокоду</span><b class="okt">−'+c.disc+" сом</b></div>":"")+'<div class="row"><span class="mut">Итого к оплате</span><b class="big">'+pTxt(c.total)+'</b></div><button class="btn" id="go">'+(c.total?"Заказать · "+c.total+" сом":"Заказать бесплатно 🎁")+'</button><button class="btn sec" id="back">← Изменить маршрут</button></div>');
+ $("bh")&&($("bh").onclick=function(){svc="home";home()});
  $("pay").value=payV;$("when").value=whenSel;$("wt").classList.toggle("hid",whenSel!=="1");
  $("when").onchange=function(){$("wt").classList.toggle("hid",$("when").value!=="1")};
  document.querySelectorAll(".t").forEach(function(b){b.onclick=function(){tarI=+b.dataset.i;tariff()}});
@@ -424,7 +435,7 @@ function cform(){
   var o={kind:"courier",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:pr(),fee:pr(),desc:w,rphone:rp,size:SZ[$("csz").value][0],cmt:$("ccm").value.trim(),tariff:"Курьер",pay:$("cpay").value};
   needPhone(function(){makeOrder(o)})}}
 
-/* ---------- еда и магазины (отдельные экраны) ---------- */
+/* ---------- еда и магазины ---------- */
 var PLACES_CACHE=[],cart={},cr=null,DA=null,cType="food";
 function openPlaces(type){cType=type;var title=type==="food"?"🍔 Еда":"🛍 Магазины";openScr(title,'<div class="sm mut">Загружаем…</div>');
  fs.collection("restaurants").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;if((d.type||"food")===type&&d.open!==false&&(!d.status||d.status==="approved"))a.push(d)});PLACES_CACHE=a;
@@ -505,9 +516,18 @@ function myStats(cb){fs.collection("orders").where("driver.id","==",uid).get().t
  q.forEach(function(x){var o=x.data();if(o.status!=="done")return;all++;if(o.rating){rs+=o.rating;rn++}if(o.created>=t0){n++;sum+=(o.fee!=null?o.fee:o.price)}});
  cb({n:n,sum:sum,all:all,rc:rn,rating:rn?Math.round(rs/rn*10)/10:0})}).catch(function(){cb({n:0,sum:0,all:0,rc:0,rating:0,err:1})})}
 function dHome(){state="d";hideScr();$("pin").classList.add("hid");clearMap();var d=me.drv;
- sheet('<div class="big">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</div><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div><div class="box" id="stat"><span class="mut">Считаем заработок…</span></div><button class="btn ok" id="on">▶ Выйти на линию</button>');
+ var lim=+(d.limit||0);
+ sheet('<div class="big">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</div><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div>'+
+  '<div class="box" id="stat"><span class="mut">Считаем заработок…</span></div>'+
+  '<div class="box" id="dbt"><span class="mut">Считаем комиссию…</span></div>'+
+  (me.pay&&me.pay.req?'<div class="box"><b>Реквизиты для комиссии</b><div class="sm" style="white-space:pre-wrap">'+esc(me.pay.req)+"</div></div>":"")+
+  '<button class="btn ok" id="on">▶ Выйти на линию</button>');
  $("on").onclick=dLine;
- myStats(function(s){var e=$("stat");if(e)e.innerHTML='<div class="row"><span class="mut">Сегодня</span><b>'+s.n+" заказов · "+s.sum+' сом</b></div><div class="row"><span class="mut">Рейтинг</span><b>'+rtxt(s)+'</b></div><div class="row"><span class="mut">Всего заказов</span><b>'+s.all+"</b></div>"})}
+ myStats(function(s){var e=$("stat");if(e)e.innerHTML='<div class="row"><span class="mut">Сегодня</span><b>'+s.n+" заказов · "+s.sum+' сом</b></div><div class="row"><span class="mut">Рейтинг</span><b>'+rtxt(s)+'</b></div><div class="row"><span class="mut">Всего заказов</span><b>'+s.all+"</b></div>"});
+ cashOrders(uid,function(list){var debt=debtOf(list),left=lim-debt,e=$("dbt");if(!e)return;
+  e.innerHTML='<div class="row"><span class="mut">Лимит доверия</span><b>'+lim+' сом</b></div><div class="row"><span class="mut">Комиссия к оплате (наличные)</span><b>'+debt+' сом</b></div><div class="row"><span class="mut">Доступно для наличных</span><b class="'+(left>0?"okt":"")+'">'+Math.max(0,left)+' сом</b></div>'+
+   (left>0?'<div class="sm mut">Переведите комиссию на реквизиты. После оплаты администратор отметит её, и лимит восстановится.</div>':'<div class="sm" style="color:#dc2626">Лимит исчерпан: наличные заказы заблокированы. Переведите комиссию на реквизиты, и администратор её отметит. Картой работать можно.</div>')+
+   (!lim?'<div class="sm mut">Лимит ещё не назначен администратором. Пока наличные заказы недоступны.</div>':"")})}
 function track(){if(gp!==null||!navigator.geolocation)return;gp=navigator.geolocation.watchPosition(function(p){my=[p.coords.latitude,p.coords.longitude];if(role!=="d")return;if(!myId)put("d",my,"🚕");
  if(myId&&Date.now()-lastSend>5000){lastSend=Date.now();fs.collection("orders").doc(myId).update({dpos:my}).catch(function(){})}},function(){},{enableHighAccuracy:true})}
 function dLine(){track();if(my)map.setView(my,15);
@@ -515,30 +535,41 @@ function dLine(){track();if(my)map.setView(my,15);
  $("off").onclick=function(){if(uL){uL();uL=null}dHome()};
  if(uL)uL();uL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){var now=Date.now(),h="";
   s.docs.forEach(function(x){var o=x.data(),w=o.when||0;if(o.pid===uid||!okKind(o))return;if(w?(w-now>3600000||now-w>1800000):(now-o.created>600000))return;var k=K(o);
-   h+='<div class="res" style="display:block"><b>'+ICO[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+((k==="food"||k==="shop")?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
+   var cashBlock=o.pay==="Наличные";
+   h+='<div class="res" style="display:block"><b>'+ICO[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+((k==="food"||k==="shop")?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+
+   (cashBlock?'<div class="sm mut">Комиссия по наличным: '+commOf(o.price)+' сом</div>':"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
   var e=$("ol");if(!e)return;e.innerHTML=h||WAIT;
   document.querySelectorAll("#ol button").forEach(function(b){b.onclick=function(){accept(b.dataset.id)}})},function(e){var el=$("ol");if(el)el.textContent="Ошибка: "+(e.code||e.message)})}
+
+/* принять заказ: для наличных проверяем лимит доверия */
 function accept(id){var ref=fs.collection("orders").doc(id),d=me.drv;
- myStats(function(s){var info={name:d.name,car:d.car,plate:d.plate||"",phone:d.phone,id:uid,rating:s.rating,trips:s.all,avatar:(me.prof&&me.prof.avatar)||d.avatar||""};
-  fs.runTransaction(function(t){return t.get(ref).then(function(x){if(!x.exists||x.data().status!=="searching")throw new Error("taken");t.update(ref,{status:"accepted",driver:info})})})
-  .then(function(){myId=id;if(uL){uL();uL=null}if(uM)uM();uM=ref.onSnapshot(function(x){if(x.exists&&role==="d")dAct(x.data())})})
-  .catch(function(){alert("Заказ уже занят")})})}
+ ref.get().then(function(s0){if(!s0.exists||s0.data().status!=="searching")throw new Error("taken");var o0=s0.data();
+  if(o0.pay!=="Наличные")return;
+  return new Promise(function(res){cashOrders(uid,function(list){res(debtOf(list)+commOf(o0.price)<=(+(d.limit||0)))})}).then(function(ok){if(!ok)throw new Error("limit")})})
+ .then(function(){return new Promise(function(res){myStats(res)})})
+ .then(function(s){var info={name:d.name,car:d.car,plate:d.plate||"",phone:d.phone,id:uid,rating:s.rating,trips:s.all,avatar:(me.prof&&me.prof.avatar)||d.avatar||""};
+  return fs.runTransaction(function(t){return t.get(ref).then(function(x){if(!x.exists||x.data().status!=="searching")throw new Error("taken");t.update(ref,{status:"accepted",driver:info})})})})
+ .then(function(){myId=id;if(uL){uL();uL=null}if(uM)uM();uM=ref.onSnapshot(function(x){if(x.exists&&role==="d")dAct(x.data())})})
+ .catch(function(e){if(e.message==="limit")alert("Лимит доверия исчерпан. Переведите комиссию и дождитесь отметки администратора, либо возьмите заказ картой.");else if(e.message==="taken")alert("Заказ уже занят");else alertE(e)})}
 function stepsD(ix,k){return stepsH(ix,k)}
 function dAct(o){clearMap();var k=K(o);put("a",o.fl,k==="taxi"?"📍":ICO[k]);put("b",o.tl,"🏁");if(my)put("d",my,"🚕");
  var N=k==="taxi"?{accepted:["Едете к пассажиру","Я на месте","arrived"],arrived:["Ждёте пассажира","Начать поездку","riding"],riding:["Поездка идёт","Завершить поездку","done"]}:{accepted:["Едете за заказом","Я на месте","arrived"],arrived:["Забираете заказ","Заказ у меня, еду","riding"],riding:["Везёте заказ","Доставил","done"]},n=N[o.status],tgt=o.status==="riding"?o.tl:o.fl,ix=ORD.indexOf(o.status);
  sheet('<div class="big">'+(n?n[0]:(o.status==="done"?"Заказ завершён ✔":"Заказ отменён"))+'</div>'+stepsD(ix,k)+'<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.fee!=null?o.fee:o.price)+' сом</b></div>'+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+'<div class="row">'+avH(o.pavatar,o.pname||o.pcontact,"sav")+'<div class="mut sm" style="flex:1">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+" · "+esc(o.pay)+"</div></div>"+
-  (k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+' · получатель <a href="tel:'+esc(o.rphone)+'">'+esc(o.rphone)+"</a></div>":"")+((k==="food"||k==="shop")?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>"+(o.pay==="Наличные"?'<div class="sm" style="color:#e08a00">Принять наличными: '+o.price+" сом</div>":""):"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+
+  (o.pay==="Наличные"?'<div class="sm" style="color:#e08a00">Комиссия сервису с этого заказа: '+commOf(o.price)+' сом (попадает в долг)</div>':"")+
+  (k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+' · получатель <a href="tel:'+esc(o.rphone)+'">'+esc(o.rphone)+"</a></div>":"")+((k==="food"||k==="shop")?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+
   (n?'<a class="btn sec" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+Number(tgt[0])+","+Number(tgt[1])+'">🧭 Проложить маршрут</a><button class="btn ok" id="nx">'+n[1]+"</button>"+(o.status==="riding"?"":'<button class="btn sec" id="dc">Отменить заказ</button>'):'<button class="btn" id="bk">К списку заказов</button>'));
  map.fitBounds([o.fl,o.tl],{paddingTopLeft:[40,80],paddingBottomRight:[40,380]});
- var nx=$("nx");if(nx)nx.onclick=function(){fs.collection("orders").doc(myId).update({status:n[2]}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
+ var nx=$("nx");if(nx)nx.onclick=function(){var up={status:n[2]};
+  if(n[2]==="done")up.comm=o.pay==="Наличные"?commOf(o.price):0;
+  fs.collection("orders").doc(myId).update(up).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
  var dc=$("dc");if(dc)dc.onclick=function(){fs.collection("orders").doc(myId).update({status:"cancelled"}).catch(function(){})};
  var bk=$("bk");if(bk)bk.onclick=function(){if(uM){uM();uM=null}myId=null;clearMap();dLine()};
  if(bk&&o.status==="done")bk.insertAdjacentHTML("beforebegin",'<div class="box">'+(o.rating?"Клиент поставил: "+"★".repeat(o.rating):"Клиент ещё не оценил")+"</div>")}
 
 /* ---------- админ-панель ---------- */
 var af="pending";
-function admOpen(){ov("Админ-панель",'<div class="chips" id="at"><button class="chip on" data-a="d">Водители</button><button class="chip" data-a="r">Заведения и магазины</button><button class="chip" data-a="o">Заказы</button></div><div id="ad"></div>');
- document.querySelectorAll("#at .chip").forEach(function(b){b.onclick=function(){document.querySelectorAll("#at .chip").forEach(function(x){x.classList.toggle("on",x===b)});({d:admD,r:admR,o:admO})[b.dataset.a]()}});admD()}
+function admOpen(){ov("Админ-панель",'<div class="chips" id="at"><button class="chip on" data-a="d">Водители</button><button class="chip" data-a="c">Комиссия</button><button class="chip" data-a="r">Заведения и магазины</button><button class="chip" data-a="o">Заказы</button></div><div id="ad"></div>');
+ document.querySelectorAll("#at .chip").forEach(function(b){b.onclick=function(){document.querySelectorAll("#at .chip").forEach(function(x){x.classList.toggle("on",x===b)});({d:admD,c:admC,r:admR,o:admO})[b.dataset.a]()}});admD()}
 var ST={pending:"Ожидают",approved:"Одобрены",rejected:"Отклонены",blocked:"Заблокированы"};
 function admD(){$("ad").innerHTML='<div class="chips">'+Object.keys(ST).map(function(k){return'<button class="chip'+(af===k?" on":"")+'" data-f="'+k+'">'+ST[k]+"</button>"}).join("")+'</div><div id="dl" class="mut">Загрузка…</div>';
  document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){af=b.dataset.f;admD()}});
@@ -552,6 +583,23 @@ function admD(){$("ad").innerHTML='<div class="chips">'+Object.keys(ST).map(func
   document.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){var s=b.dataset.s,note="";if(s==="rejected"||s==="blocked"){note=prompt("Причина (увидит водитель)")||""}
    fs.doc("drivers/"+b.dataset.u).update({status:s,note:note}).then(admD).catch(alertE)}})}).catch(function(e){$("dl").textContent="Ошибка: "+(e.code||e.message)})}
 
+/* админ: комиссия, реквизиты, лимиты доверия и долги */
+function admC(){var p=me.pay||{pct:15,req:""};
+ $("ad").innerHTML='<div class="box"><b>Комиссия и реквизиты</b><div class="sm mut">Комиссия со всех наличных заказов. Водитель переводит её на реквизиты сервиса.</div><div class="h">Процент комиссии</div><input id="cp" type="number" inputmode="numeric" value="'+esc(p.pct)+'"><div class="h">Реквизиты (видит водитель)</div><textarea id="cr">'+esc(p.req||"")+'</textarea><button class="btn" id="cs">Сохранить</button></div><div class="h">Водители: лимит доверия и долг</div><div id="dl2" class="mut">Загрузка…</div>';
+ $("cs").onclick=function(){var pc=parseFloat($("cp").value);if(!(pc>=0&&pc<=100)){alert("Процент от 0 до 100");return}
+  var rq=$("cr").value.trim();fs.doc("config/payment").set({pct:pc,req:rq},{merge:true}).then(function(){me.pay={pct:pc,req:rq};alert("Сохранено")}).catch(alertE)};
+ fs.collection("drivers").where("status","==","approved").get().then(function(q){var arr=[];q.forEach(function(x){var d=x.data();d.id=x.id;arr.push(d)});
+  if(!arr.length){$("dl2").textContent="Одобренных водителей пока нет";return}
+  var out=[],n=0;
+  arr.forEach(function(d){cashOrders(d.id,function(list){var debt=debtOf(list),done=list.filter(function(o){return o.status==="done"});
+   out.push('<div class="box"><b>'+esc(d.name)+'</b> <span class="badge">'+(d.kind==="courier"?"курьер":"такси")+'</span><div class="sm">Лимит доверия: <b>'+(+d.limit||0)+' сом</b> · Долг: <b>'+debt+' сом</b></div><button class="btn sec" data-lim="'+d.id+'">Изменить лимит</button><button class="btn ok" data-paid="'+d.id+'" data-cnt="'+done.length+'">Комиссия получена: отметить оплаченной</button></div>');
+   n++;if(n===arr.length){
+    $("dl2").className="";$("dl2").innerHTML=out.join("");
+    document.querySelectorAll("[data-lim]").forEach(function(b){b.onclick=function(){var v=parseInt(prompt("Лимит доверия, сом (сколько комиссии водитель может накопить на наличных)"),10);if(isNaN(v)||v<0)return;fs.doc("drivers/"+b.dataset.lim).update({limit:v}).then(admC).catch(alertE)}});
+    document.querySelectorAll("[data-paid]").forEach(function(b){b.onclick=function(){cashOrders(b.dataset.paid,function(l){var ds=l.filter(function(o){return o.status==="done"});if(!ds.length){alert("Нет завершённых наличных заказов с комиссией");return}
+     if(!confirm("Отметить комиссию за "+ds.length+" заказов оплаченной?"))return;
+     var batch=fs.batch();ds.forEach(function(o){batch.update(o.ref,{commPaid:true})});batch.commit().then(admC).catch(alertE)})}})}})})}).catch(function(e){$("dl2").textContent="Ошибка: "+(e.code||e.message)})}
+
 function lookupUser(em,cb){if(!em)return cb("");
  fs.collection("users").where("email","==",em).limit(1).get().then(function(q){if(!q.empty)return cb(q.docs[0].id);
   return fs.collection("users").where("email","==",em.toLowerCase()).limit(1).get().then(function(q2){cb(q2.empty?null:q2.docs[0].id)})}).catch(function(){cb(null)})}
@@ -561,10 +609,10 @@ function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавит�
    if(!n){$("ae2").textContent="Введите название";return}
    if(em&&em.indexOf("@")<0){$("ae2").textContent="Неверная почта";return}
    lookupUser(em,function(u){if(u===null){$("ae2").textContent="Пользователь с такой почтой не найден. Пусть сначала зарегистрируется";return}
-    ovClose();pick=function(x){pick=null;fs.collection("restaurants").add({name:n,cat:c,type:t,lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"approved",ownerUid:u||"",ownerEmail:em,created:Date.now()}).then(function(){alert("Добавлено");admOpen();admR()}).catch(alertE)};
+    ovClose();pick=function(x){pick=null;fs.collection("restaurants").add({name:n,cat:c,type:t,lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"approved",ownerUid:u||"",ownerEmail:em,created:Date.now()}).then(function(){alert("Добавлено");admR()}).catch(alertE)};
     openSearch("Адрес")})}};
  fs.collection("restaurants").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;a.push(d)});
-  $("rl2").className="";$("rl2").innerHTML=a.length?a.map(function(r){return'<div class="box"><b>'+esc(r.name)+'</b> <span class="badge">'+(r.type==="shop"?"магазин":"кафе")+'</span> <span class="mut sm">'+esc(r.cat||"")+'</span><div class="sm mut">'+esc(r.addr||"")+'</div><div class="sm">'+(r.ownerUid?"👤 Владелец: "+esc(r.ownerEmail||""):"👤 Владелец не назначен")+" · товаров: "+(r.menu||[]).length+'</div><button class="btn" data-ed="'+r.id+'">Управлять товарами</button><button class="btn sec" data-ow="'+r.id+'">'+(r.ownerUid?"Сменить владельца":"Назначить владельца")+'</button>'+(r.ownerUid?'<button class="btn sec" data-ow0="'+r.id+'">Снять владельца</button>':"")+'<button class="btn sec" data-o="'+r.id+'" data-v="'+(r.open===false?"1":"0")+'">'+(r.open===false?"Показать в приложении":"Скрыть из приложения")+'</button><button class="btn bad" data-r="'+r.id+'">Удалить</button></div>'}).join(""):'<div class="mut">Пока ничего нет</div>';
+  $("rl2").className="";$("rl2").innerHTML=a.length?a.map(function(r){return'<div class="box"><b>'+esc(r.name)+'</b> <span class="badge">'+(r.type==="shop"?"магазин":"кафе")+'</span> <span class="mut sm">'+esc(r.cat||"")+'</span><div class="sm mut">'+esc(r.addr||"")+'</div><div class="sm">'+(r.ownerUid?"👤 Владелец: "+esc(r.ownerEmail||""):"👤 Владелец не назначен")+" · позиций: "+(r.menu||[]).length+'</div><button class="btn" data-ed="'+r.id+'">Управлять товарами</button><button class="btn sec" data-ow="'+r.id+'">'+(r.ownerUid?"Сменить владельца":"Назначить владельца")+'</button>'+(r.ownerUid?'<button class="btn sec" data-ow0="'+r.id+'">Снять владельца</button>':"")+'<button class="btn sec" data-o="'+r.id+'" data-v="'+(r.open===false?"1":"0")+'">'+(r.open===false?"Показать в приложении":"Скрыть из приложения")+'</button><button class="btn bad" data-r="'+r.id+'">Удалить</button></div>'}).join(""):'<div class="mut">Пока ничего нет</div>';
   document.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){ovClose();hideScr();pEdit(b.dataset.ed,function(){admOpen();admR()})}});
   document.querySelectorAll("[data-ow]").forEach(function(b){b.onclick=function(){var em=(prompt("Почта владельца (он должен быть зарегистрирован)")||"").trim().toLowerCase();if(!em)return;if(em.indexOf("@")<0){alert("Неверная почта");return}
    lookupUser(em,function(u){if(!u){alert("Пользователь с такой почтой не найден");return}fs.doc("restaurants/"+b.dataset.ow).update({ownerUid:u,ownerEmail:em}).then(admR).catch(alertE)})}});
@@ -572,7 +620,7 @@ function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавит�
   document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.o).update({open:b.dataset.v==="1"}).then(admR)}});
   document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){if(confirm("Удалить?"))fs.doc("restaurants/"+b.dataset.r).delete().then(admR)}})}).catch(function(e){$("rl2").textContent="Ошибка: "+(e.code||e.message)})}
 function admO(){$("ad").innerHTML='<div id="ol2" class="mut">Загрузка…</div>';
- fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=K(o);h+='<div class="box"><b>'+ICO[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом"+(o.promo?" · промокод "+esc(o.promo):"")+"</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
+ fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=K(o);h+='<div class="box"><b>'+ICO[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом · "+esc(o.pay)+(o.comm!=null?" · комиссия "+o.comm+" сом"+(o.commPaid?" (оплачена)":""):"")+(o.promo?" · промокод "+esc(o.promo):"")+"</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
   $("ol2").className="";$("ol2").innerHTML=h||"Заказов нет"}).catch(function(e){$("ol2").textContent="Ошибка: "+(e.code||e.message)})}
 
 function setRole(r){if(r==="d"&&!(me.drv&&me.drv.status==="approved")){alert("Доступ только для одобренных водителей");r="p"}
