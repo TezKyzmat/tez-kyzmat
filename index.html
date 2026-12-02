@@ -25,10 +25,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.
 #menuBtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:1000;height:46px;padding:0 18px;border-radius:23px;border:0;background:var(--ac);color:#14181f;font:700 16px -apple-system,system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #menu{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:1100;background:var(--bg);border-radius:20px;padding:16px;max-height:72vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #srch,#login,#ov,#gate{position:fixed;inset:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 24px;overflow:auto}
+#scr{position:fixed;inset:0;z-index:1500;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px;overflow:auto}
 #ov{z-index:2500}#srch{z-index:2800}#login{z-index:3000}#gate{z-index:3200}
 input,select,textarea{width:100%;padding:14px;border-radius:14px;border:2px solid transparent;background:var(--sh);color:var(--tx);font:inherit;margin:5px 0;outline:0}
 input:focus{border-color:var(--ac)}
 input:disabled{opacity:.6}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.shead b{font-size:19px}
 .to{display:flex;align-items:center;gap:10px;background:var(--sh);border-radius:16px;padding:16px;margin:8px 0;font-weight:700;font-size:17px;border:2px solid var(--ac)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
 .chip{flex:none;border:0;background:var(--sh);color:var(--tx);border-radius:20px;padding:11px 15px;font:inherit;font-size:14px;font-weight:500}
@@ -47,7 +50,7 @@ input:disabled{opacity:.6}
 .t.on{border-color:var(--ac);background:rgba(255,204,0,.14)}
 .t i{font-style:normal;font-size:30px;display:block}.t b{display:block;margin-top:2px}.t span{color:var(--mut);font-size:13px}
 .res{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--ln)}
-.res[data-act]{cursor:pointer}
+.res[data-act],.res[data-i]{cursor:pointer}
 .ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sh);display:flex;align-items:center;justify-content:center}
 .res b{display:block}
 .plate{border:2px solid var(--tx);border-radius:7px;padding:0 9px;font-weight:700;letter-spacing:1px}
@@ -58,20 +61,17 @@ input:disabled{opacity:.6}
 .av img,.sav img,.avb img{width:100%;height:100%;object-fit:cover}
 .call{width:46px;height:46px;border-radius:50%;background:var(--ok);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px}
 .steps{display:flex;gap:6px;margin:10px 0}.steps i{flex:1;height:5px;border-radius:3px;background:var(--ln)}.steps i.on{background:var(--ac)}
+.steplbl{display:flex;margin:-4px 0 8px;font-size:12px;color:var(--mut)}
+.steplbl span{flex:1;text-align:center}.steplbl span.on{color:var(--tx);font-weight:700}
 .spin{width:32px;height:32px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:s 1s linear infinite;margin:12px auto}
 @keyframes s{to{transform:rotate(360deg)}}
 .st span{font-size:38px;color:var(--ln)}.st span.on{color:var(--ac)}
 .err{color:#dc2626;font-size:14px;min-height:20px}
-.tabs{display:flex;gap:8px}.tabs .btn{margin:0}
 .pic{width:100%;border-radius:12px;margin-top:8px}
 .badge{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--sh)}
 .warn{color:#dc2626;font-size:13px;font-weight:600}
-.cons{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0}
-.cons input{width:auto;margin:3px 0 0 0}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sh);border-radius:18px;padding:4px;margin-bottom:10px}
-.seg button{border:0;background:transparent;color:var(--tx);border-radius:14px;padding:8px 2px;font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
-.seg button i{font-style:normal;font-size:22px;line-height:24px}
-.seg button.on{background:var(--ac);color:#14181f}
+.okt{color:var(--ok);font-weight:600}
+.big{font-size:21px;font-weight:700}
 .h{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 4px}
 .pt{display:flex;gap:12px;align-items:center;padding:8px 0}
 .pt .d{width:14px;height:14px;border-radius:50%;flex:none}
@@ -79,14 +79,17 @@ input:disabled{opacity:.6}
 .pt small{display:block;color:var(--mut);font-size:12px}
 .pt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stk{position:sticky;bottom:0;background:var(--bg);padding:6px 0 0;margin-top:8px}
+.cons{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0}
+.cons input{width:auto;margin:3px 0 0 0}
 .pwrap{position:relative}
 .pwrap input{padding-right:60px}
 .pwrap .chip{position:absolute;right:6px;top:10px;padding:8px 12px}
-.okt{color:var(--ok);font-weight:600}
-.big{font-size:21px;font-weight:700}
-.steplbl{display:flex;margin:-4px 0 8px;font-size:12px;color:var(--mut)}
-.steplbl span{flex:1;text-align:center}
-.steplbl span.on{color:var(--tx);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{border:0;background:var(--sh);color:var(--tx);border-radius:20px;padding:16px 14px;text-align:left;font:inherit}
+.tile i{font-style:normal;font-size:30px;display:block}
+.tile b{display:block;font-size:16px;margin-top:4px}
+.tile small{color:var(--mut);font-size:12px}
+.tile.wide{grid-column:1/3}
 </style>
 </head>
 <body>
@@ -95,6 +98,11 @@ input:disabled{opacity:.6}
 <button id="menuBtn" class="hid">☰ Меню</button>
 <div id="menu" class="hid"></div>
 <div id="sheet" class="hid"><button class="rb" id="loc">◎</button><div id="sb"></div></div>
+
+<div id="scr" class="hid">
+ <div class="shead"><button class="chip" id="sbk">←</button><b id="stitle"></b><span></span></div>
+ <div id="scb"></div>
+</div>
 
 <div id="srch" class="hid">
  <div class="row"><button class="chip" id="qx">←</button><b style="font-size:18px" id="qt">Куда поедем?</b><span></span></div>
@@ -111,7 +119,7 @@ input:disabled{opacity:.6}
 <div id="login">
  <div style="text-align:center;margin:18px 0 4px;font-size:56px">🚕</div>
  <h2 style="margin:0;text-align:center;font-size:28px">Tez Kyzmat</h2>
- <div class="mut" style="text-align:center;margin-bottom:12px">Такси, еда и курьер в Бишкеке</div>
+ <div class="mut" style="text-align:center;margin-bottom:12px">Такси, еда, магазины и курьер в Бишкеке</div>
  <div class="h">Почта</div>
  <input id="email" type="email" inputmode="email" placeholder="example@mail.com" autocomplete="email">
  <div class="h">Пароль</div>
@@ -121,8 +129,8 @@ input:disabled{opacity:.6}
  <button class="btn sec" id="eUp">Создать аккаунт</button>
  <button class="chip" id="eReset" style="margin-top:12px">Забыли пароль?</button>
  <div id="regBox" class="hid">
-  <div class="h">Шаг 2. Фото лица</div>
-  <div class="box"><b>Сфотографируйте лицо</b><div class="sm mut">Без очков и головного убора, при дневном свете. Лицо должно быть хорошо видно. Фото нужно для проверки аккаунта.</div>
+  <div class="h">Фото лица</div>
+  <div class="box"><b>Сфотографируйте лицо</b><div class="sm mut">Без очков и головного убора, при дневном свете. Лицо должно быть хорошо видно.</div>
    <input id="rf" type="file" accept="image/*" capture="user"><div id="rfs" class="sm"></div></div>
   <label class="cons"><input id="rcons" type="checkbox"><span>Согласен, что почта, телефон и фото лица используются только для проверки аккаунта и безопасности поездок</span></label>
   <button class="btn ok" id="rgo">Зарегистрироваться</button>
@@ -158,11 +166,13 @@ function sheet(h){$("sb").innerHTML=h;$("sheet").classList.remove("hid")}
 function hm(ts){var d=new Date(ts);return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function ov(t,h){$("ovt").textContent=t;$("ovc").innerHTML=h;$("ov").classList.remove("hid")}
 function ovClose(){$("ov").classList.add("hid")}
+function alertE(e){alert("Ошибка: "+(e.code||e.message))}
 $("ovx").onclick=ovClose;
 function img(s,t){return typeof s==="string"&&s.indexOf("data:image/")===0?'<div class="sm mut" style="margin-top:8px">'+t+'</div><img class="pic" src="'+s+'">':""}
 function avH(src,name,cls){return typeof src==="string"&&src.indexOf("data:image/")===0?'<div class="'+cls+'"><img src="'+src+'"></div>':'<div class="'+cls+'">'+esc(String(name||"?").charAt(0).toUpperCase())+"</div>"}
 function comp(file,cb,size){size=size||800;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,size/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=r.result};r.readAsDataURL(file)}
 function compAv(file,cb){comp(file,cb,300)}
+var ICO={taxi:"🚕",food:"🍔",shop:"🛍",courier:"📦"};
 
 var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["Bishkek Park",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836]];
 var TAR=[{n:"Эконом",e:"🚗",b:60,k:17,m:1},{n:"Комфорт",e:"🚘",b:90,k:23,m:1.15},{n:"Бизнес",e:"🚙",b:150,k:34,m:1.3}];
@@ -191,8 +201,8 @@ function faceCheck(url,cb){faceLoad().then(function(){var im=new Image();im.onlo
  .catch(function(){cb(false,"Не удалось загрузить проверку лица. Проверьте интернет и повторите")})}
 function faceUp(f,st,set){set("");st.textContent="Обрабатываем…";comp(f,function(u){st.textContent="Проверяем лицо…";faceCheck(u,function(ok,m){if(ok){set(u);st.textContent="✔ лицо распознано"}else{set("");st.textContent="❌ "+m}})})}
 
-/* ---------- вход и регистрация (только почта) ---------- */
-var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,rest:null,prof:null};
+/* ---------- вход и регистрация ---------- */
+var uid=null,contact="",role="p",regBusy=false,regFace="",gFace="",me={drv:null,adm:false,admEx:true,places:[],prof:null};
 function lerr(m){$("lerr").textContent=m||""}
 var EM={"auth/invalid-email":"Неверный адрес почты","auth/invalid-credential":"Неверная почта или пароль","auth/user-not-found":"Такого аккаунта нет, нажмите «Создать аккаунт»","auth/email-already-in-use":"Эта почта уже зарегистрирована, нажмите «Войти»","auth/weak-password":"Пароль слишком короткий (минимум 6 символов)","auth/operation-not-allowed":"Вход по почте не включён в Firebase","auth/too-many-requests":"Слишком много попыток, попробуйте позже","auth/missing-password":"Введите пароль"};
 function eerr(e){lerr(EM[e.code]||("Ошибка: "+(e.code||e.message)))}
@@ -210,7 +220,6 @@ $("rgo").onclick=function(){var em=$("email").value.trim(),pw=$("pw").value;
  .then(function(){regBusy=false;regFace="";$("rgo").disabled=false;checkProfile(function(ok){if(ok)enterApp();else gateShow()})})
  .catch(function(e){regBusy=false;$("rgo").disabled=false;eerr(e)})};
 
-/* ---------- экран «Завершите регистрацию» (фото лица) ---------- */
 $("gf").onchange=function(){var f=this.files[0];this.value="";if(f)faceUp(f,$("gfs"),function(v){gFace=v})};
 $("ggo").onclick=function(){if(!gFace){$("gerr").textContent="Сделайте фото лица";return}
  if(!$("gcons").checked){$("gerr").textContent="Нужно согласие на обработку данных";return}
@@ -221,16 +230,16 @@ $("ggo").onclick=function(){if(!gFace){$("gerr").textContent="Сделайте �
 $("gout").onclick=function(){auth.signOut()};
 
 function checkProfile(cb){fs.doc("users/"+uid).get().then(function(s){me.prof=s.exists?s.data():null;cb(!!(me.prof&&me.prof.face))}).catch(function(){me.prof=null;cb(false)})}
-function gateShow(){$("login").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("gate").classList.remove("hid")}
+function gateShow(){$("login").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("scr").classList.add("hid");$("gate").classList.remove("hid")}
 function enterApp(){$("login").classList.add("hid");$("gate").classList.add("hid");$("menuBtn").classList.remove("hid");map.invalidateSize();setRole("p")}
 
-function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerEmail","==",(contact||"").toLowerCase()).get().catch(function(){return null})]).then(function(r){
+function loadMe(cb){Promise.all([fs.doc("drivers/"+uid).get().catch(function(){return null}),fs.doc("config/admin").get().catch(function(){return null}),fs.collection("restaurants").where("ownerUid","==",uid).get().catch(function(){return null})]).then(function(r){
  me.drv=r[0]&&r[0].exists?r[0].data():null;var a=r[1];me.admEx=!!(a&&a.exists);me.adm=!!(a&&a.exists&&a.data().uid===uid);
- var q=r[2];me.rest=q&&!q.empty?Object.assign({id:q.docs[0].id},q.docs[0].data()):null;if(cb)cb()})}
+ var q=r[2],arr=[];if(q)q.forEach(function(x){var d=x.data();d.id=x.id;arr.push(d)});me.places=arr;if(cb)cb()})}
 auth.onAuthStateChanged(function(u){
  if(u){uid=u.uid;contact=u.email||"";if(regBusy)return;$("login").classList.add("hid");
   checkProfile(function(ok){if(ok)enterApp();else gateShow()});}
- else{uid=null;stopAll();me={drv:null,adm:false,admEx:true,rest:null,prof:null};$("login").classList.remove("hid");$("gate").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");ovClose()}});
+ else{uid=null;stopAll();me={drv:null,adm:false,admEx:true,places:[],prof:null};$("login").classList.remove("hid");$("gate").classList.add("hid");$("menuBtn").classList.add("hid");$("sheet").classList.add("hid");$("pin").classList.add("hid");$("scr").classList.add("hid");ovClose()}});
 
 /* ---------- телефон при заказе ---------- */
 function needPhone(cb){var p=me.prof&&me.prof.phone;if(p){cb(p);return}
@@ -238,15 +247,15 @@ function needPhone(cb){var p=me.prof&&me.prof.phone;if(p){cb(p);return}
  $("ps").onclick=function(){var v=$("pn").value.replace(/[\s()-]/g,"");if(!/^\+996\d{9}$/.test(v)){$("pe").textContent="Формат: +996XXXXXXXXX";return}
   fs.doc("users/"+uid).set({phone:v},{merge:true}).then(function(){me.prof=Object.assign(me.prof||{},{phone:v});ovClose();cb(v)}).catch(function(e){$("pe").textContent="Ошибка: "+(e.code||e.message)})}}
 
-/* ---------- профиль (пассажир и водитель) ---------- */
+/* ---------- профиль ---------- */
+function rtxt(s){return s.err?"не удалось загрузить":s.rating?"★ "+s.rating+" ("+s.rc+" оц.)":"пока нет оценок"}
 function profOpen(){var p=me.prof||{},newAv=null,nm=p.name||contact;
  ov("Профиль",'<div style="text-align:center">'+avH(p.avatar,nm,"avb")+'<label class="chip" style="display:inline-block;margin-top:12px">📷 Сменить фото<input id="pav" type="file" accept="image/*" style="display:none"></label><div class="sm mut" id="pavs"></div></div>'+
   '<div class="h">Имя</div><input id="pnm" placeholder="Имя и фамилия" value="'+esc(p.name||"")+'">'+
   '<div class="h">Почта и телефон</div><input value="'+esc(contact)+'" disabled><input value="'+esc(p.phone||"не указан")+'" disabled>'+
-  '<div class="sm mut">Телефон указывается при первом заказе</div>'+
-  (me.drv&&me.drv.status==="approved"?'<div class="box"><b>'+(me.drv.kind==="courier"?"Курьер":"Водитель")+'</b><div class="sm">'+esc(me.drv.car)+(me.drv.plate?" · "+esc(me.drv.plate):"")+"</div></div>":"")+
+  (me.drv&&me.drv.status==="approved"?'<div class="box"><b>'+(me.drv.kind==="courier"?"Курьер":"Водитель")+'</b><div class="sm">'+esc(me.drv.car)+(me.drv.plate?" · "+esc(me.drv.plate):"")+'</div><div class="sm" id="prt">Рейтинг: …</div></div>':"")+
   '<div class="err" id="pe2"></div><button class="btn" id="psv">Сохранить</button>');
- if(me.drv&&me.drv.status==="approved"){var bx=document.querySelector("#ovc .box");if(bx)myStats(function(s){bx.insertAdjacentHTML("beforeend",'<div class="sm" style="margin-top:6px">Рейтинг: <b>'+rtxt(s)+"</b></div>")})}
+ if(me.drv&&me.drv.status==="approved")myStats(function(s){var e=$("prt");if(e)e.textContent="Рейтинг: "+rtxt(s)});
  $("pav").onchange=function(){var f=this.files[0];if(!f)return;$("pavs").textContent="Обрабатываем…";compAv(f,function(u){newAv=u;$("pavs").textContent="✔ фото готово, нажмите «Сохранить»"})};
  $("psv").onclick=function(){var n=$("pnm").value.trim();if(!n){$("pe2").textContent="Введите имя";return}
   var up={name:n};if(newAv)up.avatar=newAv;
@@ -269,26 +278,24 @@ function buildMenu(){var m=$("menu"),d=me.drv,nm=(me.prof&&me.prof.name)||contac
  h+='<button class="btn sec" id="mP">👤 Мой профиль</button>';
  h+='<div class="h">Работа</div>';
  if(d&&d.status==="approved")h+='<button class="btn" id="mR">'+(role==="p"?"🚕 Перейти в режим "+(d.kind==="courier"?"курьера":"водителя"):"🙋 Вернуться в режим пассажира")+"</button>";
- else if(d&&d.status==="pending")h+='<div class="box">⏳ Ваша заявка водителя/курьера на проверке. Мы сообщим, когда проверим.</div>';
+ else if(d&&d.status==="pending")h+='<div class="box">⏳ Ваша заявка водителя/курьера на проверке.</div>';
  else if(d&&d.status==="rejected")h+='<div class="box">❌ Заявка отклонена'+(d.note?": "+esc(d.note):"")+'</div><button class="btn" id="mG">Подать заявку заново</button>';
  else if(d&&d.status==="blocked")h+='<div class="box">⛔ Аккаунт водителя заблокирован</div>';
  else h+='<button class="btn" id="mG">🚕 Стать водителем или курьером</button>';
- if(me.rest)h+='<button class="btn sec" id="mRest">🍽 Мой ресторан ('+(me.rest.status==="approved"?"активен":me.rest.status==="pending"?"на проверке":"отклонён")+")</button>";
+ if(me.places.length)h+='<button class="btn sec" id="mOw">🏪 Мои заведения ('+me.places.length+")</button>";
  if(me.adm)h+='<button class="btn sec" id="mA">🛠 Админ-панель</button>';
  if(!me.admEx)h+='<button class="btn sec" id="mC">👑 Я владелец: стать администратором</button>';
- h+='<div class="h">Заказы</div><button class="btn sec" id="mM">📋 Мои заказы</button>';
- function sv(k,ic,nm2){return'<div class="res"><div class="ic">'+ic+'</div><div style="flex:1"><b>'+nm2+'</b><span class="mut sm">'+(saved[k]?esc(saved[k].label):"Не задан")+'</span></div><button class="chip" id="m_'+k+'">Изменить</button></div>'}
- h+='<div class="h">Мои адреса</div>'+sv("home","🏠","Дом")+sv("work","💼","Работа")+'<div class="h">История поездок</div>'+(hist.length?hist.map(function(x){return'<div class="res"><div class="ic">🕘</div><div><b>'+esc(x.f)+" → "+esc(x.t)+'</b><span class="mut sm">'+esc(x.w)+" · "+esc(x.p)+" сом"+(x.r?" · "+"★".repeat(x.r):"")+"</span></div></div>"}).join(""):'<div class="mut">Пока пусто. Здесь появятся ваши поездки.</div>')+'<button class="btn sec" id="mO" style="margin-top:18px">Выйти из аккаунта</button>';
+ h+='<div class="h">Мои адреса</div>'+sv("home","🏠","Дом")+sv("work","💼","Работа");
+ h+='<div class="h">История поездок</div>'+(hist.length?hist.map(function(x){return'<div class="res"><div class="ic">🕘</div><div><b>'+esc(x.f)+" → "+esc(x.t)+'</b><span class="mut sm">'+esc(x.w)+" · "+esc(x.p)+" сом"+(x.r?" · "+"★".repeat(x.r):"")+"</span></div></div>"}).join(""):'<div class="mut">Пока пусто</div>')+'<button class="btn sec" id="mO" style="margin-top:18px">Выйти из аккаунта</button>';
  m.innerHTML=h;
+ function sv(k,ic,nm2){return'<div class="res"><div class="ic">'+ic+'</div><div style="flex:1"><b>'+nm2+'</b><span class="mut sm">'+(saved[k]?esc(saved[k].label):"Не задан")+'</span></div><button class="chip" id="m_'+k+'">Изменить</button></div>'}
  function on(i,f){var e=$(i);if(e)e.onclick=function(){m.classList.add("hid");f()}}
  on("mP",profOpen);
- on("mR",function(){setRole(role==="p"?"d":"p")});on("mG",regOpen);on("mA",admOpen);
- on("mM",function(){svc="orders";if(role!=="p")setRole("p");else if(curId&&cur)render(cur);else ordersView()});
- on("mRest",restOpen);
+ on("mR",function(){setRole(role==="p"?"d":"p")});on("mG",regOpen);on("mA",admOpen);on("mOw",ownerOpen);
  on("m_home",function(){pickMode("home","Дом")});on("m_work",function(){pickMode("work","Работа")});
  on("mO",function(){auth.signOut()});
  var c=$("mC");if(c)c.onclick=function(){if(!confirm("Назначить этот аккаунт администратором? Это можно сделать только один раз."))return;
-  fs.doc("config/admin").set({uid:uid,email:contact,created:Date.now()}).then(function(){me.adm=true;me.admEx=true;m.classList.add("hid");alert("Готово, вы администратор. Откройте меню → Админ-панель.")}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}}
+  fs.doc("config/admin").set({uid:uid,email:contact,created:Date.now()}).then(function(){me.adm=true;me.admEx=true;m.classList.add("hid");alert("Готово, вы администратор. Откройте меню → Админ-панель.")}).catch(alertE)}}
 
 /* ---------- регистрация водителя / курьера ---------- */
 var rg={face:"",lic:"",sts:"",car:""};
@@ -298,7 +305,7 @@ function kindUI(){var t=$("r_k").value==="taxi";$("bx_sts").classList.toggle("hi
  $("car_t").innerHTML=t?'Фото автомобиля <span class="warn">*</span>':"Фото транспорта (необязательно)";
  $("car_h").textContent=t?"Весь автомобиль сбоку, госномер хорошо виден":"Самокат, велосипед, авто или другой транспорт курьера"}
 function regOpen(){var d=me.drv||{};rg={face:d.face||"",lic:d.lic||"",sts:d.sts||"",car:d.carPhoto||""};
- ov("Заявка водителя / курьера",'<div class="sm mut">Заполните данные и загрузите фото. Звёздочкой отмечены обязательные поля. Заявку проверит администратор.</div>'+
+ ov("Заявка водителя / курьера",'<div class="sm mut">Звёздочкой отмечены обязательные поля. Заявку проверит администратор.</div>'+
   '<div class="h">Кем хотите работать</div><select id="r_k"><option value="taxi">Водитель такси (авто)</option><option value="courier">Курьер (доставка)</option></select>'+
   '<div class="h">Данные</div><input id="r_n" placeholder="ФИО" value="'+esc(d.name||(me.prof&&me.prof.name)||"")+'"><input id="r_p" type="tel" placeholder="Телефон" value="'+esc(d.phone||(me.prof&&me.prof.phone)||"")+'"><input id="r_c" placeholder="Машина (марка, модель, цвет) или транспорт" value="'+esc(d.car||"")+'"><input id="r_l" placeholder="Госномер" value="'+esc(d.plate||"")+'">'+
   '<div class="h">Документы и фото</div>'+
@@ -317,55 +324,22 @@ function regOpen(){var d=me.drv||{};rg={face:d.face||"",lic:d.lic||"",sts:d.sts|
   $("rs").disabled=true;
   fs.doc("drivers/"+uid).set(doc).then(function(){me.drv=doc;ovClose();alert("Заявка отправлена. После проверки администратором вы получите доступ в меню.")}).catch(function(e){$("rs").disabled=false;$("re").textContent="Ошибка: "+(e.code||e.message)})}}
 
-/* ---------- ресторан (его создаёт админ и назначает владельца по почте) ---------- */
-function restOpen(){var r=me.rest;if(!r)return;
- if(r.status==="pending"){ov("Мой ресторан",'<div class="box">⏳ Заведение «'+esc(r.name)+'» на проверке</div>');return}
- if(r.status==="rejected"){ov("Мой ресторан",'<div class="box">❌ Заведение отклонено'+(r.note?": "+esc(r.note):"")+'</div><div class="sm mut">Напишите администратору.</div>');return}
- var m=r.menu||[];
- ov("Мой ресторан",'<b style="font-size:18px">'+esc(r.name)+'</b><div class="sm mut">'+esc(r.cat||"")+" · "+esc(r.addr||"")+'</div><button class="btn '+(r.open===false?"ok":"sec")+'" id="ro">'+(r.open===false?"Открыть приём заказов":"Приостановить приём заказов")+'</button>'+
-  '<div class="box"><b>Меню</b>'+(m.length?m.map(function(d,i){return'<div class="row"><span>'+esc(d.n)+" — "+d.p+' сом</span><button class="chip" data-rm="'+i+'">✖</button></div>'}).join(""):'<div class="sm mut">Пока пусто. Добавьте первое блюдо.</div>')+
-  '<input id="dn" placeholder="Название блюда"><input id="dp" type="number" inputmode="numeric" placeholder="Цена, сом"><button class="btn" id="da">+ Добавить блюдо</button></div>');
- $("ro").onclick=function(){fs.doc("restaurants/"+r.id).update({open:r.open===false}).then(function(){me.rest.open=r.open===false;restOpen()}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
- $("da").onclick=function(){var n=$("dn").value.trim(),p=parseInt($("dp").value,10);if(!n||!p){alert("Введите название и цену");return}
-  var d={n:n,p:p};fs.doc("restaurants/"+r.id).update({menu:firebase.firestore.FieldValue.arrayUnion(d)}).then(function(){me.rest.menu=m.concat([d]);restOpen()}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
- document.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){var i=+b.dataset.rm,d=m[i];fs.doc("restaurants/"+r.id).update({menu:firebase.firestore.FieldValue.arrayRemove(d)}).then(function(){me.rest.menu=m.filter(function(_,j){return j!==i});restOpen()}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}})}
-
-/* ---------- админ-панель ---------- */
-var af="pending";
-function admOpen(){ov("Админ-панель",'<div class="chips" id="at"><button class="chip on" data-a="d">Водители</button><button class="chip" data-a="r">Заведения</button><button class="chip" data-a="o">Заказы</button></div><div id="ad"></div>');
- document.querySelectorAll("#at .chip").forEach(function(b){b.onclick=function(){document.querySelectorAll("#at .chip").forEach(function(x){x.classList.toggle("on",x===b)});({d:admD,r:admR,o:admO})[b.dataset.a]()}});admD()}
-var ST={pending:"Ожидают",approved:"Одобрены",rejected:"Отклонены",blocked:"Заблокированы"};
-function admD(){$("ad").innerHTML='<div class="chips">'+Object.keys(ST).map(function(k){return'<button class="chip'+(af===k?" on":"")+'" data-f="'+k+'">'+ST[k]+"</button>"}).join("")+'</div><div id="dl" class="mut">Загрузка…</div>';
- document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){af=b.dataset.f;admD()}});
- fs.collection("drivers").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.status===af)a.push(d)});a.sort(function(x,y){return y.created-x.created});
-  $("dl").className="";$("dl").innerHTML=a.length?a.map(function(d){
-   var miss=(d.kind!=="courier"&&!d.sts)?'<div class="warn">⚠ Нет техпаспорта</div>':"";
-   var miss2=(d.kind!=="courier"&&!d.carPhoto)?'<div class="warn">⚠ Нет фото автомобиля</div>':"";
-   return'<div class="box"><b>'+esc(d.name)+'</b> <span class="badge">'+(d.kind==="courier"?"курьер":"такси")+'</span><div class="sm mut">'+esc(d.phone)+" · "+esc(d.email)+'</div><div class="sm">'+esc(d.car)+(d.plate?" · "+esc(d.plate):"")+'</div><div class="sm mut">'+new Date(d.created).toLocaleString("ru-RU")+"</div>"+miss+miss2+(d.note?'<div class="sm">Причина: '+esc(d.note)+"</div>":"")+
-   img(d.face,"Фото с лица")+img(d.avatar,"Фото профиля")+img(d.lic,"Права / паспорт")+img(d.sts,"Техпаспорт")+img(d.carPhoto,"Фото автомобиля")+
-   (d.status==="pending"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">✔ Одобрить</button><button class="btn bad" data-u="'+d.id+'" data-s="rejected">✖ Отклонить</button>':"")+(d.status==="approved"?'<button class="btn bad" data-u="'+d.id+'" data-s="blocked">Заблокировать</button>':"")+(d.status==="rejected"||d.status==="blocked"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">Одобрить</button>':"")+"</div>"}).join(""):'<div class="mut">Пусто</div>';
-  document.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){var s=b.dataset.s,note="";if(s==="rejected"||s==="blocked"){note=prompt("Причина (увидит водитель)")||""}
-   fs.doc("drivers/"+b.dataset.u).update({status:s,note:note}).then(admD).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}})}).catch(function(e){$("dl").textContent="Ошибка: "+(e.code||e.message)})}
-function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавить заведение</button><div class="sm mut" style="margin-top:6px">Создайте заведение и укажите почту владельца. Пользователь с этой почтой увидит в меню пункт «Мой ресторан» и сможет вести меню.</div><div id="rl2" class="mut" style="margin-top:10px">Загрузка…</div>';
- $("ra").onclick=function(){var n=prompt("Название заведения");if(!n)return;var c=prompt("Категория (например: Бургеры, Национальная кухня)")||"";
-  var em=(prompt("Почта владельца (он должен быть зарегистрирован). Можно оставить пустым")||"").trim().toLowerCase();
-  if(em&&em.indexOf("@")<0){alert("Неверная почта");return}
-  pick=function(x){pick=null;fs.collection("restaurants").add({name:n.trim(),cat:c.trim(),lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"approved",ownerEmail:em,created:Date.now()}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};openSearch("Адрес заведения")};
- fs.collection("restaurants").get().then(function(q){var a=[],p=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.status==="pending")p.push(d);else a.push(d)});
-  var pend=p.length?'<div class="box"><b>Старые заявки ресторанов</b>'+p.map(function(d){return'<div class="box"><b>'+esc(d.name)+'</b> <span class="mut sm">'+esc(d.cat)+'</span><div class="sm mut">'+esc(d.addr)+" · "+esc(d.ownerEmail)+'</div><button class="btn ok" data-ap="'+d.id+'">✔ Одобрить</button><button class="btn bad" data-rj="'+d.id+'">✖ Отклонить</button></div>'}).join("")+"</div>":"";
-  $("rl2").className="";$("rl2").innerHTML=pend+(a.length?a.map(function(r){return'<div class="box"><b>'+esc(r.name)+'</b> <span class="mut sm">'+esc(r.cat)+'</span><div class="sm mut">'+esc(r.addr)+'</div><div class="sm">'+(r.ownerEmail?"👤 Владелец: "+esc(r.ownerEmail):"👤 Владелец не назначен")+"</div>"+(r.menu||[]).map(function(d,i){return'<div class="row"><span>'+esc(d.n)+" — "+d.p+' сом</span><button class="chip" data-x="'+r.id+'" data-i="'+i+'">✖</button></div>'}).join("")+'<button class="btn sec" data-ow="'+r.id+'">'+(r.ownerEmail?"Сменить владельца":"Назначить владельца")+'</button>'+(r.ownerEmail?'<button class="btn sec" data-ow0="'+r.id+'">Снять владельца</button>':"")+'<button class="btn sec" data-d="'+r.id+'">+ Добавить блюдо</button><button class="btn sec" data-o="'+r.id+'" data-v="'+(r.open===false?"1":"0")+'">'+(r.open===false?"Показать в приложении":"Скрыть из приложения")+'</button><button class="btn bad" data-r="'+r.id+'">Удалить заведение</button></div>'}).join(""):'<div class="mut">Заведений пока нет</div>');
-  var byId={};a.concat(p).forEach(function(r){byId[r.id]=r});
-  document.querySelectorAll("[data-ap]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.ap).update({status:"approved"}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
-  document.querySelectorAll("[data-rj]").forEach(function(b){b.onclick=function(){var note=prompt("Причина")||"";fs.doc("restaurants/"+b.dataset.rj).update({status:"rejected",note:note}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
-  document.querySelectorAll("[data-ow]").forEach(function(b){b.onclick=function(){var em=(prompt("Почта владельца (он должен быть зарегистрирован)")||"").trim().toLowerCase();if(!em)return;if(em.indexOf("@")<0){alert("Неверная почта");return}fs.doc("restaurants/"+b.dataset.ow).update({ownerEmail:em}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
-  document.querySelectorAll("[data-ow0]").forEach(function(b){b.onclick=function(){if(confirm("Снять владельца? Он потеряет доступ к ресторану."))fs.doc("restaurants/"+b.dataset.ow0).update({ownerEmail:""}).then(admR).catch(function(e){alert("Ошибка: "+(e.code||e.message))})}});
-  document.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){var n=prompt("Название блюда");if(!n)return;var p=parseInt(prompt("Цена в сомах"),10);if(!p)return;fs.doc("restaurants/"+b.dataset.d).update({menu:firebase.firestore.FieldValue.arrayUnion({n:n.trim(),p:p})}).then(admR)}});
-  document.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){var dish=byId[b.dataset.x].menu[+b.dataset.i];fs.doc("restaurants/"+b.dataset.x).update({menu:firebase.firestore.FieldValue.arrayRemove(dish)}).then(admR)}});
-  document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.o).update({open:b.dataset.v==="1"}).then(admR)}});
-  document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){if(confirm("Удалить заведение?"))fs.doc("restaurants/"+b.dataset.r).delete().then(admR)}})}).catch(function(e){$("rl2").textContent="Ошибка: "+(e.code||e.message)})}
-function admO(){$("ad").innerHTML='<div id="ol2" class="mut">Загрузка…</div>';
- fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=o.kind||"taxi";h+='<div class="box"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом"+(o.promo?" · промокод "+esc(o.promo):"")+"</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
-  $("ol2").className="";$("ol2").innerHTML=h||"Заказов нет"}).catch(function(e){$("ol2").textContent="Ошибка: "+(e.code||e.message)})}
+/* ---------- экраны ---------- */
+var backFn=null;
+function openScr(title,h){backFn=null;$("sheet").classList.add("hid");$("pin").classList.add("hid");clearMap();$("stitle").textContent=title;$("scb").innerHTML=h;$("scr").classList.remove("hid");$("scr").scrollTop=0}
+function hideScr(){$("scr").classList.add("hid")}
+$("sbk").onclick=function(){if(backFn){backFn();return}hideScr();svc="home";home()};
+function go(s){svc=s;home()}
+function home(){hideScr();
+ if(svc==="home")return homeSheet();
+ if(svc==="taxi"||svc==="courier")return idle();
+ if(svc==="food")return openPlaces("food");
+ if(svc==="shop")return openPlaces("shop");
+ if(svc==="orders")return openOrders()}
+function homeSheet(){state="idle";clearMap();lastSt="";$("pin").classList.add("hid");
+ sheet('<div class="big">Что закажем?</div><div class="sm mut">Выберите сервис</div><div class="grid">'+
+  [["taxi","🚕","Такси","поездка по городу"],["courier","📦","Курьер","посылка за минуты"],["food","🍔","Еда","рестораны и кафе"],["shop","🛍","Магазины","товары и покупки"],["orders","📋","Мои заказы","история и статус"]].map(function(t,i){return'<button class="tile'+(i===4?" wide":"")+'" data-g="'+t[0]+'"><i>'+t[1]+"</i><b>"+t[2]+"</b><small>"+t[3]+"</small></button>"}).join("")+"</div>");
+ document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){go(b.dataset.g)}})}
 
 /* ---------- адреса ---------- */
 function fmtRev(d){var a=d.address||{},st=a.road?a.road+(a.house_number?", "+a.house_number:""):"";
@@ -380,11 +354,10 @@ function search(q,cb){
   var a=(d.features||[]).map(ph).filter(function(x){return x.kg});if(a.length)cb(a);else throw 0}).catch(function(){
   fetch("https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&accept-language=ru&countrycodes=kg&viewbox=74.35,43.05,74.85,42.7&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){cb(a.map(nm))}).catch(function(){cb(null)})})}
 
-var P={lat:42.8746,lng:74.5698,label:""},D=null,R=null,cur=null,curId=null,uO=null,rate=0,lastSt="",state="idle",svc="taxi";
+var P={lat:42.8746,lng:74.5698,label:""},D=null,R=null,cur=null,curId=null,uO=null,rate=0,lastSt="",state="idle",svc="home";
 function setFrom(l){P.label=l;$("bub").textContent=l;var e=$("fromLbl");if(e)e.textContent=l}
 map.on("movestart",function(){if(state==="idle"&&role==="p")$("bub").textContent="…"});
 map.on("moveend",function(){if(state!=="idle"||role!=="p")return;var c=map.getCenter();P.lat=c.lat;P.lng=c.lng;rev(c.lat,c.lng,setFrom)});
-
 function showRes(a){$("sr").innerHTML=a.map(function(x,i){return'<div class="res" data-i="'+i+'"><div class="ic">'+(x.i||"📍")+'</div><div><b>'+esc(x.t)+'</b><span class="mut sm">'+esc(x.s)+"</span></div></div>"}).join("")||'<div class="mut" style="padding:14px 0">Ничего не найдено. Попробуйте название улицы или места.</div>';
  document.querySelectorAll("#sr .res").forEach(function(e){e.onclick=function(){var x=a[e.dataset.i];$("srch").classList.add("hid");choose(x)}})}
 function choose(x){var lbl=x.label||(x.t+(x.s?", "+x.s.split(",")[0]:""));var it={lat:x.lat,lng:x.lng,label:lbl};if(pick){var f=pick;f(it);return}addRecent(it);setDest(it.lat,it.lng,lbl)}
@@ -394,32 +367,23 @@ $("qx").onclick=function(){pick=null;$("srch").classList.add("hid")};
 var st;$("q").oninput=function(){clearTimeout(st);var q=$("q").value.trim();if(q.length<2)return;
  st=setTimeout(function(){search(q,function(a){if(a===null)$("sr").innerHTML='<div class="mut" style="padding:14px 0">Ошибка поиска, проверьте интернет</div>';else showRes(a)})},450)};
 
-/* ---------- главный экран пассажира ---------- */
-function tabsH(){return'<div class="seg">'+[["taxi","🚕","Такси"],["food","🍔","Еда"],["courier","📦","Курьер"],["orders","📋","Заказы"]].map(function(s){return'<button class="'+(svc===s[0]?"on":"")+'" data-s="'+s[0]+'"><i>'+s[1]+"</i>"+s[2]+"</button>"}).join("")+"</div>"}
-function bindTabs(){document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){svc=b.dataset.s;home()}})}
-function home(){if(svc==="food")foodHome();else if(svc==="orders")ordersView();else idle()}
+/* ---------- такси и курьер (карта) ---------- */
+function backBar(){return'<div class="row"><button class="chip" id="bh">← Сервисы</button><span class="mut sm">'+(svc==="courier"?"📦 Курьер":"🚕 Такси")+"</span></div>"}
 function idle(){state="idle";clearMap();lastSt="";$("pin").classList.remove("hid");var cu=svc==="courier";
- sheet(tabsH()+'<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>'+(cu?"Откуда забрать":"Откуда поедем")+'</small><b id="fromLbl">'+esc(P.label||"Определяем адрес…")+'</b></div></div><div class="sm mut" style="margin:-2px 0 4px 26px">Двигайте карту, чтобы уточнить точку</div><div class="to" id="toBtn">🔎 '+(cu?"Куда доставить?":"Куда поедем?")+'</div><div class="h">Быстрый выбор</div><div class="chips"><button class="chip" id="cH">🏠 '+(saved.home?"Дом":"Задать дом")+'</button><button class="chip" id="cW">💼 '+(saved.work?"Работа":"Задать работу")+'</button>'+PLACES.map(function(p,i){return'<button class="chip" data-i="'+i+'">'+esc(p[0])+"</button>"}).join("")+"</div>");
- bindTabs();$("toBtn").onclick=function(){openSearch()};
+ sheet(backBar()+'<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>'+(cu?"Откуда забрать":"Откуда поедем")+'</small><b id="fromLbl">'+esc(P.label||"Определяем адрес…")+'</b></div></div><div class="sm mut" style="margin:-2px 0 4px 26px">Двигайте карту, чтобы уточнить точку</div><div class="to" id="toBtn">🔎 '+(cu?"Куда доставить?":"Куда поедем?")+'</div><div class="h">Быстрый выбор</div><div class="chips"><button class="chip" id="cH">🏠 '+(saved.home?"Дом":"Задать дом")+'</button><button class="chip" id="cW">💼 '+(saved.work?"Работа":"Задать работу")+'</button>'+(cu?"":PLACES.map(function(p,i){return'<button class="chip" data-i="'+i+'">'+esc(p[0])+"</button>"}).join(""))+"</div>");
+ $("bh").onclick=function(){svc="home";home()};
+ $("toBtn").onclick=function(){openSearch()};
  $("cH").onclick=function(){saved.home?setDest(saved.home.lat,saved.home.lng,saved.home.label):pickMode("home","Дом")};
  $("cW").onclick=function(){saved.work?setDest(saved.work.lat,saved.work.lng,saved.work.label):pickMode("work","Работа")};
  document.querySelectorAll(".chip[data-i]").forEach(function(b){b.onclick=function(){var p=PLACES[b.dataset.i];setDest(p[1],p[2],p[0])}});
  var c=map.getCenter();P.lat=c.lat;P.lng=c.lng;rev(c.lat,c.lng,setFrom)}
-
-function ordersView(){state="idle";clearMap();lastSt="";$("pin").classList.add("hid");
- sheet(tabsH()+'<b style="font-size:19px">Мои заказы</b><div id="olist" class="mut" style="padding:10px 0">Загружаем…</div>');bindTabs();
- fs.collection("orders").where("pid","==",uid).get().then(function(q){var a=[];q.forEach(function(x){a.push({id:x.id,o:x.data()})});a.sort(function(x,y){return y.o.created-x.o.created});
-  var e=$("olist");if(!e)return;e.className="";
-  e.innerHTML=a.length?a.slice(0,30).map(function(it){var o=it.o,act=o.status!=="done"&&o.status!=="cancelled";return'<div class="res"'+(act?' data-act="'+it.id+'"':"")+'><div class="ic">'+({taxi:"🚕",food:"🍔",courier:"📦"})[K(o)]+'</div><div style="flex:1"><b>'+esc(o.from)+" → "+esc(o.to)+'</b><span class="mut sm">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(txt(o)||o.status)+" · "+(o.price?o.price+" сом":"Бесплатно")+"</span></div>"+(act?'<span class="badge">Активен</span>':"")+"</div>"}).join(""):'<div class="mut">Заказов пока нет. Закажите первую поездку на вкладке «Такси».</div>';
-  document.querySelectorAll("[data-act]").forEach(function(b){b.onclick=function(){watch(b.dataset.act)}})}).catch(function(err){var e=$("olist");if(e)e.textContent="Ошибка: "+(err.code||err.message)})}
-
 function setDest(lat,lng,label){D={lat:lat,lng:lng,label:label};state="tariff";$("pin").classList.add("hid");clearMap();put("a",[P.lat,P.lng],"📍");put("b",[lat,lng],"🏁");
  sheet('<div class="spin"></div><div class="mut" style="text-align:center">Строим маршрут…</div>');
  fetch("https://router.project-osrm.org/route/v1/driving/"+P.lng+","+P.lat+";"+lng+","+lat+"?overview=full&geometries=geojson").then(function(r){return r.json()}).then(function(d){var r=d.routes[0];R={km:r.distance/1000,min:Math.max(3,Math.round(r.duration/60)),pts:r.geometry.coordinates.map(function(c){return[c[1],c[0]]})};next()})
  .catch(function(){var k=hav([P.lat,P.lng],[lat,lng])*1.3;R={km:k,min:Math.max(3,Math.round(k/.45)),pts:[[P.lat,P.lng],[lat,lng]]};next()})}
 function next(){if(line)map.removeLayer(line);line=L.polyline(R.pts,{color:"#14181f",weight:5}).addTo(map);map.fitBounds(line.getBounds(),{paddingTopLeft:[30,80],paddingBottomRight:[30,430]});if(svc==="courier")cform();else tariff()}
+function pickMode(key,name){pick=function(x){saved[key]=x;save("taxiSaved",JSON.stringify(saved));pick=null;if(state==="idle"&&role==="p")idle()};openSearch("Адрес: "+name)}
 
-/* ---------- такси ---------- */
 var tarI=0,opts=[],promo=null,promoCode="",promoMsg="",cmt="",payV="Наличные",whenSel="0",whenTime="",SG=1;
 function surge(){var h=new Date().getHours();return(h>=7&&h<10)||(h>=17&&h<20)?1.2:1}
 function extra(){return opts.reduce(function(a,i){return a+OPTS[i][1]},0)}
@@ -434,9 +398,9 @@ function tariff(){
  sheet('<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>Откуда</small><b>'+esc(P.label)+'</b></div></div><div class="pt"><span class="d b"></span><div style="flex:1;min-width:0"><small>Куда</small><b>'+esc(D.label)+'</b></div><span class="mut sm" style="text-align:right">'+R.km.toFixed(1)+" км<br>≈ "+R.min+' мин</span></div>'+
   (SG>1?'<div class="sm" style="color:#e08a00">⚡ Повышенный спрос ×'+SG+"</div>":"")+
   '<div class="h">1. Выберите тариф</div><div class="tar">'+TAR.map(function(t,i){return'<button class="t'+(i===tarI?" on":"")+'" data-i="'+i+'"><i>'+t.e+"</i><b>"+t.n+"</b><span>"+pTxt(calcP(t).total)+"</span></button>"}).join("")+"</div>"+
-  '<div class="h">2. Дополнительно (по желанию)</div><div class="chips">'+OPTS.map(function(o,i){return'<button class="chip'+(opts.indexOf(i)>=0?" on":"")+'" data-o="'+i+'">'+o[0]+" +"+o[1]+" сом</button>"}).join("")+"</div>"+
+  '<div class="h">2. Дополнительно</div><div class="chips">'+OPTS.map(function(o,i){return'<button class="chip'+(opts.indexOf(i)>=0?" on":"")+'" data-o="'+i+'">'+o[0]+" +"+o[1]+" сом</button>"}).join("")+"</div>"+
   '<input id="cmt" placeholder="Комментарий водителю (подъезд, ориентир)" value="'+esc(cmt)+'">'+
-  '<div class="h">3. Есть промокод?</div><div class="row"><input id="promo" placeholder="Введите промокод" value="'+esc(promoCode)+'" style="flex:1"><button class="chip" id="pa">Применить</button></div><div class="sm'+(promo?" okt":" mut")+'">'+esc(promoMsg)+"</div>"+
+  '<div class="h">3. Промокод</div><div class="row"><input id="promo" placeholder="Введите промокод" value="'+esc(promoCode)+'" style="flex:1"><button class="chip" id="pa">Применить</button></div><div class="sm'+(promo?" okt":" mut")+'">'+esc(promoMsg)+"</div>"+
   '<div class="h">4. Когда подать машину</div><div class="row"><select id="when" style="flex:1"><option value="0">Сейчас</option><option value="1">Ко времени</option></select><input id="wt" type="time" style="flex:1" value="'+esc(whenTime)+'"></div>'+
   '<div class="h">5. Способ оплаты</div><select id="pay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select>'+
   '<div class="stk">'+(c.disc?'<div class="row"><span class="mut">Скидка по промокоду</span><b class="okt">−'+c.disc+" сом</b></div>":"")+'<div class="row"><span class="mut">Итого к оплате</span><b class="big">'+pTxt(c.total)+'</b></div><button class="btn" id="go">'+(c.total?"Заказать · "+c.total+" сом":"Заказать бесплатно 🎁")+'</button><button class="btn sec" id="back">← Изменить маршрут</button></div>');
@@ -451,74 +415,97 @@ function tariff(){
   var c2=calcP(TAR[tarI]),fr=!!(promo&&promo.free);
   var o={kind:"taxi",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:c2.total,fee:fr?c2.disc:c2.total,free:fr,disc:c2.disc,promo:promo?promoCode:"",opts:opts.map(function(i){return OPTS[i][0]}),cmt:cmt.trim(),when:w,tariff:TAR[tarI].n,pay:payV};
   needPhone(function(){makeOrder(o);opts=[];promo=null;promoCode="";promoMsg="";cmt="";whenSel="0";whenTime=""})}}
-
-/* ---------- курьер ---------- */
 function cform(){
- sheet('<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>Откуда забрать</small><b>'+esc(P.label)+'</b></div></div><div class="pt"><span class="d b"></span><div style="flex:1;min-width:0"><small>Куда доставить</small><b>'+esc(D.label)+'</b></div><span class="mut sm">'+R.km.toFixed(1)+' км</span></div><div class="h">Что везём</div><input id="cwhat" placeholder="Например: документы"><div class="h">Получатель</div><input id="crp" type="tel" placeholder="Телефон получателя"><div class="h">Размер</div><select id="csz">'+SZ.map(function(s,i){return'<option value="'+i+'">'+s[0]+"</option>"}).join("")+'</select><input id="ccm" placeholder="Комментарий курьеру (подъезд, этаж)"><div class="h">Оплата</div><select id="cpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><div class="stk"><button class="btn" id="cgo"></button><button class="btn sec" id="cback">← Изменить маршрут</button></div>');
+ sheet(backBar()+'<div class="pt"><span class="d a"></span><div style="flex:1;min-width:0"><small>Откуда забрать</small><b>'+esc(P.label)+'</b></div></div><div class="pt"><span class="d b"></span><div style="flex:1;min-width:0"><small>Куда доставить</small><b>'+esc(D.label)+'</b></div><span class="mut sm">'+R.km.toFixed(1)+' км</span></div><div class="h">Что везём</div><input id="cwhat" placeholder="Например: документы"><div class="h">Получатель</div><input id="crp" type="tel" placeholder="Телефон получателя"><div class="h">Размер</div><select id="csz">'+SZ.map(function(s,i){return'<option value="'+i+'">'+s[0]+"</option>"}).join("")+'</select><input id="ccm" placeholder="Комментарий курьеру (подъезд, этаж)"><div class="h">Оплата</div><select id="cpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><div class="stk"><button class="btn" id="cgo"></button><button class="btn sec" id="cback">← Изменить маршрут</button></div>');
+ $("bh").onclick=function(){svc="home";home()};
  function pr(){return Math.max(150,Math.round((100+20*R.km)*SZ[$("csz").value][1]/10)*10)}
  function upd(){$("cgo").textContent="Вызвать курьера · "+pr()+" сом"}upd();$("csz").onchange=upd;$("cback").onclick=idle;
  $("cgo").onclick=function(){var w=$("cwhat").value.trim(),rp=$("crp").value.trim();if(!w||!rp){alert("Укажите, что везём, и телефон получателя");return}
   var o={kind:"courier",from:P.label,to:D.label,fl:[P.lat,P.lng],tl:[D.lat,D.lng],km:R.km,price:pr(),fee:pr(),desc:w,rphone:rp,size:SZ[$("csz").value][0],cmt:$("ccm").value.trim(),tariff:"Курьер",pay:$("cpay").value};
   needPhone(function(){makeOrder(o)})}}
 
-/* ---------- еда ---------- */
-var REST=[],cart={},cr=null,DA=null;
-function foodHome(){state="food";$("pin").classList.add("hid");clearMap();cart={};
- sheet(tabsH()+'<b style="font-size:19px">Рестораны и кафе</b><div class="sm mut">Выберите заведение, затем блюда</div><div id="rl" class="mut" style="padding:10px 0">Загружаем…</div>');bindTabs();
- fs.collection("restaurants").get().then(function(q){REST=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.open!==false&&(!d.status||d.status==="approved"))REST.push(d)});
-  var e=$("rl");if(!e)return;e.className="";e.innerHTML=REST.length?REST.map(function(r,i){return'<div class="res" data-i="'+i+'"><div class="ic">🍽</div><div><b>'+esc(r.name)+'</b><span class="mut sm">'+esc(r.cat||"")+" · "+(r.menu||[]).length+" блюд</span></div></div>"}).join(""):'<div class="mut">Заведения пока не добавлены</div>';
-  document.querySelectorAll("#rl .res").forEach(function(b){b.onclick=function(){foodMenu(REST[b.dataset.i])}})}).catch(function(err){var e=$("rl");if(e)e.textContent="Ошибка: "+(err.code||err.message)})}
-function foodMenu(r){cr=r;cart={};var m=r.menu||[];
- sheet('<div class="row"><button class="chip" id="fb">←</button><b>'+esc(r.name)+'</b><span></span></div>'+(m.length?m.map(function(d,i){return'<div class="res"><div style="flex:1"><b>'+esc(d.n)+'</b><span class="mut sm">'+d.p+' сом</span></div><button class="chip" data-m="'+i+'">−</button><b id="q'+i+'" style="width:24px;text-align:center">0</b><button class="chip" data-p="'+i+'">+</button></div>'}).join(""):'<div class="mut">Меню пока пустое</div>')+'<div class="stk"><button class="btn" id="fc" disabled>Выберите блюда</button></div>');
- $("fb").onclick=foodHome;
- function upd(){var n=0,s=0;m.forEach(function(d,i){var q=cart[i]||0;n+=q;s+=q*d.p;var e=$("q"+i);if(e)e.textContent=q});$("fc").disabled=!n;$("fc").textContent=n?"Корзина: "+n+" · "+s+" сом — оформить":"Выберите блюда"}
+/* ---------- еда и магазины (отдельные экраны) ---------- */
+var PLACES_CACHE=[],cart={},cr=null,DA=null,cType="food";
+function openPlaces(type){cType=type;var title=type==="food"?"🍔 Еда":"🛍 Магазины";openScr(title,'<div class="sm mut">Загружаем…</div>');
+ fs.collection("restaurants").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;if((d.type||"food")===type&&d.open!==false&&(!d.status||d.status==="approved"))a.push(d)});PLACES_CACHE=a;
+  $("scb").innerHTML=a.length?a.map(function(r,i){return'<div class="res" data-i="'+i+'"><div class="ic">'+ICO[type]+'</div><div style="flex:1"><b>'+esc(r.name)+'</b><span class="mut sm">'+esc(r.cat||"")+" · "+(r.menu||[]).length+" позиций"+(r.addr?" · "+esc(r.addr):"")+"</span></div></div>"}).join(""):'<div class="mut">Пока пусто. Заведения добавляет администратор.</div>';
+  document.querySelectorAll("#scb .res").forEach(function(b){b.onclick=function(){placeMenu(PLACES_CACHE[b.dataset.i])}})}).catch(function(e){$("scb").textContent="Ошибка: "+(e.code||e.message)})}
+function placeMenu(r){cr=r;cart={};var m=r.menu||[];
+ openScr(r.name,'<div class="sm mut">'+esc(r.cat||"")+(r.addr?" · "+esc(r.addr):"")+'</div>'+(m.length?m.map(function(d,i){return'<div class="res"><div style="flex:1"><b>'+esc(d.n)+'</b><span class="mut sm">'+d.p+' сом</span></div><button class="chip" data-m="'+i+'">−</button><b id="q'+i+'" style="width:26px;text-align:center">0</b><button class="chip" data-p="'+i+'">+</button></div>'}).join(""):'<div class="mut">Пока пусто</div>')+'<div class="stk"><button class="btn" id="fc" disabled>Выберите товары</button></div>');
+ backFn=function(){openPlaces(cType)};
+ function upd(){var n=0,s=0;m.forEach(function(d,i){var q=cart[i]||0;n+=q;s+=q*d.p;var e=$("q"+i);if(e)e.textContent=q});$("fc").disabled=!n;$("fc").textContent=n?"Корзина: "+n+" · "+s+" сом — оформить":"Выберите товары"}
  document.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){var i=b.dataset.p;cart[i]=(cart[i]||0)+1;upd()}});
  document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){var i=b.dataset.m;if(cart[i]>0)cart[i]--;upd()}});
- $("fc").onclick=fcheck}
-function fcheck(){var m=cr.menu||[],its=[],sum=0;m.forEach(function(d,i){if(cart[i]>0){its.push({n:d.n,q:cart[i],p:d.p});sum+=cart[i]*d.p}});
+ $("fc").onclick=checkout}
+function checkout(){var m=cr.menu||[],its=[],sum=0;m.forEach(function(d,i){if(cart[i]>0){its.push({n:d.n,q:cart[i],p:d.p});sum+=cart[i]*d.p}});
  if(!its.length)return;
  if(!DA){var c=map.getCenter();DA={lat:c.lat,lng:c.lng,label:"Определяем адрес…"};rev(c.lat,c.lng,function(l){DA.label=l;var e=$("dal");if(e)e.textContent=l})}
  var km=hav([cr.lat,cr.lng],[DA.lat,DA.lng])*1.3,fee=Math.max(100,Math.round((60+18*km)/10)*10);
- sheet('<div class="row"><button class="chip" id="fb2">←</button><b>Оформление заказа</b><span></span></div>'+its.map(function(i){return'<div class="row"><span>'+i.q+"× "+esc(i.n)+"</span><b>"+i.q*i.p+" сом</b></div>"}).join("")+'<div class="row mut"><span>Доставка ≈'+km.toFixed(1)+' км</span><span>'+fee+' сом</span></div><div class="row"><b>Итого</b><b class="big">'+(sum+fee)+' сом</b></div><div class="h">Куда доставить</div><div class="box"><b id="dal">'+esc(DA.label)+'</b><button class="chip" id="dch" style="margin-top:8px">Изменить адрес</button></div><input id="fcm" placeholder="Комментарий (подъезд, этаж)"><div class="h">Оплата</div><select id="fpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><div class="stk"><button class="btn" id="fgo">Заказать · '+(sum+fee)+' сом</button></div>');
- $("fb2").onclick=function(){foodMenu(cr)};
- $("dch").onclick=function(){pick=function(x){pick=null;DA={lat:x.lat,lng:x.lng,label:x.label};fcheck()};openSearch("Адрес доставки")};
- $("fgo").onclick=function(){var o={kind:"food",rname:cr.name,from:cr.name+(cr.addr?", "+cr.addr:""),to:DA.label,fl:[cr.lat,cr.lng],tl:[DA.lat,DA.lng],km:km,items:its,sum:sum,price:sum+fee,fee:fee,cmt:$("fcm").value.trim(),tariff:"Еда",pay:$("fpay").value};
+ $("stitle").textContent="Оформление";
+ $("scb").innerHTML='<div class="row"><button class="chip" id="fb2">← Товары</button><span></span></div>'+its.map(function(i){return'<div class="row"><span>'+i.q+"× "+esc(i.n)+"</span><b>"+i.q*i.p+" сом</b></div>"}).join("")+'<div class="row mut"><span>Доставка ≈'+km.toFixed(1)+' км</span><span>'+fee+' сом</span></div><div class="row"><b>Итого</b><b class="big">'+(sum+fee)+' сом</b></div><div class="h">Куда доставить</div><div class="box"><b id="dal">'+esc(DA.label)+'</b><button class="chip" id="dch" style="margin-top:8px">Изменить адрес</button></div><input id="fcm" placeholder="Комментарий (подъезд, этаж)"><div class="h">Оплата</div><select id="fpay"><option>Наличные</option><option>Элкарт</option><option>Visa/Mastercard</option></select><div class="stk"><button class="btn" id="fgo">Заказать · '+(sum+fee)+' сом</button></div>';
+ backFn=function(){placeMenu(cr)};
+ $("fb2").onclick=function(){placeMenu(cr)};
+ $("dch").onclick=function(){pick=function(x){pick=null;DA={lat:x.lat,lng:x.lng,label:x.label};checkout()};openSearch("Адрес доставки")};
+ $("fgo").onclick=function(){var o={kind:cType,rname:cr.name,from:cr.name+(cr.addr?", "+cr.addr:""),to:DA.label,fl:[cr.lat,cr.lng],tl:[DA.lat,DA.lng],km:km,items:its,sum:sum,price:sum+fee,fee:fee,cmt:$("fcm").value.trim(),tariff:cType==="shop"?"Магазин":"Еда",pay:$("fpay").value};
   needPhone(function(){makeOrder(o)})}}
 
-/* ---------- заказ ---------- */
+/* ---------- заказы пассажира ---------- */
+function openOrders(){openScr("📋 Мои заказы",'<div id="olist" class="mut" style="padding:10px 0">Загружаем…</div>');
+ fs.collection("orders").where("pid","==",uid).get().then(function(q){var a=[];q.forEach(function(x){a.push({id:x.id,o:x.data()})});a.sort(function(x,y){return y.o.created-x.o.created});
+  var e=$("olist");if(!e)return;
+  e.innerHTML=a.length?a.slice(0,30).map(function(it){var o=it.o,act=o.status!=="done"&&o.status!=="cancelled";return'<div class="res"'+(act?' data-act="'+it.id+'"':"")+'><div class="ic">'+ICO[K(o)]+'</div><div style="flex:1"><b>'+esc(o.from)+" → "+esc(o.to)+'</b><span class="mut sm">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(txt(o)||o.status)+" · "+(o.price?o.price+" сом":"Бесплатно")+"</span></div>"+(act?'<span class="badge">Активен</span>':"")+"</div>"}).join(""):'<div class="mut">Заказов пока нет.</div>';
+  document.querySelectorAll("[data-act]").forEach(function(b){b.onclick=function(){watch(b.dataset.act)}})}).catch(function(err){var e=$("olist");if(e)e.textContent="Ошибка: "+(err.code||err.message)})}
+
+/* ---------- заказ и трекинг ---------- */
 function makeOrder(o){o.status="searching";o.pid=uid;o.pcontact=(me.prof&&me.prof.phone)||contact;o.pname=(me.prof&&me.prof.name)||"";o.pavatar=(me.prof&&me.prof.avatar)||"";o.created=Date.now();o.driver=null;o.dpos=null;
  var ref=fs.collection("orders").doc();cur=o;rate=0;render(o);
- ref.set(o).then(function(){watch(ref.id)}).catch(function(e){alert("Не удалось создать заказ: "+(e.code||e.message));home()})}
+ ref.set(o).then(function(){watch(ref.id)}).catch(function(e){alert("Не удалось создать заказ: "+(e.code||e.message));svc="home";home()})}
 var TXT={searching:"Ищем водителя…",accepted:"Водитель едет к вам",arrived:"Водитель на месте",riding:"Вы в пути",done:"Поездка завершена",cancelled:"Заказ отменён"},ORD=["accepted","arrived","riding","done"];
 function K(o){return o.kind||"taxi"}
-function txt(o){var k=K(o);if(k==="taxi")return TXT[o.status];return({searching:"Ищем курьера…",accepted:k==="food"?"Курьер едет в заведение":"Курьер едет к отправителю",arrived:"Курьер забирает заказ",riding:"Курьер везёт заказ",done:"Заказ доставлен",cancelled:"Заказ отменён"})[o.status]}
+function txt(o){var k=K(o);if(k==="taxi")return TXT[o.status];return({searching:"Ищем курьера…",accepted:k==="courier"?"Курьер едет к отправителю":"Курьер едет в заведение",arrived:"Курьер забирает заказ",riding:"Курьер везёт заказ",done:"Заказ доставлен",cancelled:"Заказ отменён"})[o.status]}
 function stepsH(ix,k){var Ls=k==="taxi"?["Принят","На месте","В пути","Завершён"]:["Принят","Забирает","Везёт","Доставлен"];return'<div class="steps">'+ORD.map(function(s,i){return'<i class="'+(i<=ix?"on":"")+'"></i>'}).join("")+'</div><div class="steplbl">'+Ls.map(function(x,i){return'<span class="'+(i===ix?"on":"")+'">'+x+"</span>"}).join("")+"</div>"}
 function watch(id){curId=id;save("activeOrder",id);if(uO)uO();uO=fs.collection("orders").doc(id).onSnapshot(function(s){if(s.exists&&role==="p"){cur=s.data();render(cur)}})}
-function render(o){state="ride";$("pin").classList.add("hid");put("a",o.fl,K(o)==="food"?"🍽":"📍");put("b",o.tl,"🏁");if(o.dpos)put("d",o.dpos,K(o)==="taxi"?"🚕":"🛵");
+function render(o){state="ride";hideScr();$("pin").classList.add("hid");put("a",o.fl,K(o)==="taxi"?"📍":ICO[K(o)]);put("b",o.tl,"🏁");if(o.dpos)put("d",o.dpos,K(o)==="taxi"?"🚕":"🛵");
  var end=o.status==="done"||o.status==="cancelled",dr=o.driver&&o.status!=="searching"&&o.status!=="cancelled",ix=ORD.indexOf(o.status),k=K(o);
  sheet('<div class="big">'+(txt(o)||"")+"</div>"+(o.when&&o.status==="searching"?'<div class="mut sm">Предзаказ на '+hm(o.when)+"</div>":"")+(o.status==="searching"?'<div class="spin"></div><div class="mut sm" style="text-align:center">Обычно это занимает 1–2 минуты</div>':stepsH(ix,k))+
   (dr?'<div class="row" style="margin:12px 0">'+avH(o.driver.avatar,o.driver.name,"av")+'<div style="flex:1"><b>'+esc(o.driver.name)+(o.driver.rating?" · ★"+o.driver.rating:"")+'</b><div class="mut sm">'+esc(o.driver.car)+(o.driver.trips?" · "+o.driver.trips+" заказов":"")+"</div>"+(o.driver.plate?'<span class="plate">'+esc(o.driver.plate)+"</span>":"")+'</div><a class="call" href="tel:'+String(o.driver.phone).replace(/[^+\d]/g,"")+'">📞</a></div>':"")+
   '<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.price?o.price+" сом":"Бесплатно")+"</b></div>"+
-  (k==="food"?'<div class="sm mut">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+" · доставка "+o.fee+" сом</div>":"")+(k==="courier"?'<div class="sm mut">'+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+
+  (k==="food"||k==="shop"?'<div class="sm mut">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+" · доставка "+o.fee+" сом</div>":"")+(k==="courier"?'<div class="sm mut">'+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+
   (o.disc?'<div class="sm okt">Скидка '+o.disc+" сом (промокод "+esc(o.promo)+")</div>":"")+
   (o.status==="done"?'<div class="h" style="text-align:center">Оцените '+(k==="taxi"?"поездку":"заказ")+'</div><div class="st" id="st" style="text-align:center"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>':"")+
   (end?'<button class="btn" id="fin">Готово</button>':(o.status==="riding"?"":'<button class="btn sec" id="cx">Отменить заказ</button>')));
  if(lastSt!==o.status){lastSt=o.status;var pts=[o.fl,o.tl];if(o.dpos)pts.push(o.dpos);map.fitBounds(pts,{paddingTopLeft:[40,80],paddingBottomRight:[40,380]})}
  var cx=$("cx");if(cx)cx.onclick=function(){if(curId)fs.collection("orders").doc(curId).update({status:"cancelled"}).catch(function(){})};
  document.querySelectorAll("#st span").forEach(function(s,i){s.classList.toggle("on",i<(o.rating||rate));s.onclick=function(){rate=i+1;document.querySelectorAll("#st span").forEach(function(x,j){x.classList.toggle("on",j<rate)});if(curId)fs.collection("orders").doc(curId).update({rating:rate}).catch(function(){})}});
- var f=$("fin");if(f)f.onclick=function(){if(o.status==="done"){hist.unshift({f:o.from,t:o.to,p:o.price,r:rate,w:new Date().toLocaleDateString("ru-RU")});hist=hist.slice(0,20);save("taxiHist",JSON.stringify(hist));if(rate&&curId)fs.collection("orders").doc(curId).update({rating:rate}).catch(function(){})}
-  if(uO){uO();uO=null}cur=null;curId=null;save("activeOrder","");home();locate()}}
+ var f=$("fin");if(f)f.onclick=function(){if(o.status==="done"){hist.unshift({f:o.from,t:o.to,p:o.price,r:rate,w:new Date().toLocaleDateString("ru-RU")});hist=hist.slice(0,20);save("taxiHist",JSON.stringify(hist))}
+  if(uO){uO();uO=null}cur=null;curId=null;save("activeOrder","");svc="home";home();locate()}}
 
-/* ---------- водитель / курьер (только одобренные) ---------- */
+/* ---------- владелец: свои заведения ---------- */
+function ownerOpen(){openScr("🏪 Мои заведения",'<div class="sm mut">Загружаем…</div>');
+ fs.collection("restaurants").where("ownerUid","==",uid).get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;a.push(d)});me.places=a;
+  $("scb").innerHTML=a.length?a.map(function(p){return'<div class="box"><b>'+esc(p.name)+'</b> <span class="badge">'+(p.type==="shop"?"магазин":"кафе")+'</span><div class="sm mut">'+esc(p.cat||"")+" · "+(p.menu||[]).length+' позиций</div><button class="btn" data-ed="'+p.id+'">Управлять товарами</button></div>'}).join(""):'<div class="mut">У вас пока нет заведений. Администратор назначит вас владельцем по вашей почте.</div>';
+  document.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){pEdit(b.dataset.ed,ownerOpen)}})}).catch(alertE)}
+
+/* ---------- редактор товаров (владелец и админ) ---------- */
+function pEdit(id,back){fs.doc("restaurants/"+id).get().then(function(s){var p=s.data();p.id=id;var m=p.menu||[];
+ openScr("✏️ "+p.name,'<div class="sm mut">'+esc(p.cat||"")+" · "+esc(p.addr||"")+'</div><button class="btn '+(p.open===false?"ok":"sec")+'" id="eo">'+(p.open===false?"Открыть приём заказов":"Приостановить приём заказов")+'</button><div class="h">Товары и блюда</div>'+
+  (m.length?m.map(function(d,i){return'<div class="row"><span>'+esc(d.n)+" — "+d.p+' сом</span><button class="chip" data-rm="'+i+'">✖</button></div>'}).join(""):'<div class="sm mut">Пока пусто. Добавьте первую позицию.</div>')+
+  '<div class="h">Новая позиция</div><input id="dn" placeholder="Название"><input id="dp" type="number" inputmode="numeric" placeholder="Цена, сом"><button class="btn" id="da">+ Добавить</button>');
+ backFn=back;
+ $("eo").onclick=function(){fs.doc("restaurants/"+id).update({open:p.open===false}).then(function(){pEdit(id,back)}).catch(alertE)};
+ $("da").onclick=function(){var n=$("dn").value.trim(),pr=parseInt($("dp").value,10);if(!n||!pr){alert("Введите название и цену");return}
+  fs.doc("restaurants/"+id).update({menu:firebase.firestore.FieldValue.arrayUnion({n:n,p:pr})}).then(function(){pEdit(id,back)}).catch(alertE)};
+ document.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){var d=m[+b.dataset.rm];fs.doc("restaurants/"+id).update({menu:firebase.firestore.FieldValue.arrayRemove(d)}).then(function(){pEdit(id,back)}).catch(alertE)}})}).catch(alertE)}
+
+/* ---------- водитель / курьер ---------- */
 var uL=null,uM=null,gp=null,my=null,myId=null,lastSend=0;
 var WAIT='<div class="spin"></div><div class="mut" style="text-align:center">Ждём заказы. Оставайтесь на этом экране</div>';
-function okKind(o){var k=K(o);return me.drv&&me.drv.kind==="courier"?(k==="food"||k==="courier"):k==="taxi"}
+function okKind(o){var k=K(o);return me.drv&&me.drv.kind==="courier"?(k==="food"||k==="shop"||k==="courier"):k==="taxi"}
 function myStats(cb){fs.collection("orders").where("driver.id","==",uid).get().then(function(q){var t0=new Date().setHours(0,0,0,0),n=0,sum=0,rs=0,rn=0,all=0;
  q.forEach(function(x){var o=x.data();if(o.status!=="done")return;all++;if(o.rating){rs+=o.rating;rn++}if(o.created>=t0){n++;sum+=(o.fee!=null?o.fee:o.price)}});
  cb({n:n,sum:sum,all:all,rc:rn,rating:rn?Math.round(rs/rn*10)/10:0})}).catch(function(){cb({n:0,sum:0,all:0,rc:0,rating:0,err:1})})}
-function rtxt(s){return s.err?"не удалось загрузить":s.rating?"★ "+s.rating+" ("+s.rc+" оц.)":"пока нет оценок"}
-function dHome(){state="d";$("pin").classList.add("hid");clearMap();var d=me.drv;
- sheet('<div class="big">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</div><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div><div class="box" id="stat"><span class="mut">Считаем заработок…</span></div><div class="sm mut">Нажмите кнопку, чтобы начать получать заказы</div><button class="btn ok" id="on">▶ Выйти на линию</button>');
+function dHome(){state="d";hideScr();$("pin").classList.add("hid");clearMap();var d=me.drv;
+ sheet('<div class="big">'+(d.kind==="courier"?"Режим курьера":"Режим водителя")+'</div><div class="row">'+avH(me.prof&&me.prof.avatar,d.name,"sav")+'<div class="sm mut" style="flex:1">'+esc(d.name)+" · "+esc(d.car)+'</div></div><div class="box" id="stat"><span class="mut">Считаем заработок…</span></div><button class="btn ok" id="on">▶ Выйти на линию</button>');
  $("on").onclick=dLine;
  myStats(function(s){var e=$("stat");if(e)e.innerHTML='<div class="row"><span class="mut">Сегодня</span><b>'+s.n+" заказов · "+s.sum+' сом</b></div><div class="row"><span class="mut">Рейтинг</span><b>'+rtxt(s)+'</b></div><div class="row"><span class="mut">Всего заказов</span><b>'+s.all+"</b></div>"})}
 function track(){if(gp!==null||!navigator.geolocation)return;gp=navigator.geolocation.watchPosition(function(p){my=[p.coords.latitude,p.coords.longitude];if(role!=="d")return;if(!myId)put("d",my,"🚕");
@@ -526,11 +513,9 @@ function track(){if(gp!==null||!navigator.geolocation)return;gp=navigator.geoloc
 function dLine(){track();if(my)map.setView(my,15);
  sheet('<div class="row"><div class="big">Вы на линии</div><span class="okt">● онлайн</span></div><div id="ol" class="mut">'+WAIT+'</div><button class="btn sec" id="off">⏸ Уйти с линии</button>');
  $("off").onclick=function(){if(uL){uL();uL=null}dHome()};
- $("off").insertAdjacentHTML("beforebegin",'<div class="box" id="myR">Рейтинг: …</div>');
- myStats(function(s){var e=$("myR");if(e)e.innerHTML="Ваш рейтинг: <b>"+rtxt(s)+"</b>"});
  if(uL)uL();uL=fs.collection("orders").where("status","==","searching").onSnapshot(function(s){var now=Date.now(),h="";
   s.docs.forEach(function(x){var o=x.data(),w=o.when||0;if(o.pid===uid||!okKind(o))return;if(w?(w-now>3600000||now-w>1800000):(now-o.created>600000))return;var k=K(o);
-   h+='<div class="res" style="display:block"><b>'+({taxi:"🚕",food:"🍔",courier:"📦"})[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+(k==="food"?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
+   h+='<div class="res" style="display:block"><b>'+ICO[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="mut sm">'+(o.km?o.km.toFixed(1)+" км · ":"")+esc(o.tariff)+" · "+esc(o.pay)+(my&&o.fl?" · до точки "+hav(my,o.fl).toFixed(1)+" км":"")+"</div>"+(w?'<div class="sm" style="color:#e08a00">⏰ К '+hm(w)+"</div>":"")+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+"</div>":"")+((k==="food"||k==="shop")?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+'<button class="btn" data-id="'+esc(x.id)+'">Принять · '+esc(o.fee!=null?o.fee:o.price)+" сом</button></div>"});
   var e=$("ol");if(!e)return;e.innerHTML=h||WAIT;
   document.querySelectorAll("#ol button").forEach(function(b){b.onclick=function(){accept(b.dataset.id)}})},function(e){var el=$("ol");if(el)el.textContent="Ошибка: "+(e.code||e.message)})}
 function accept(id){var ref=fs.collection("orders").doc(id),d=me.drv;
@@ -538,10 +523,11 @@ function accept(id){var ref=fs.collection("orders").doc(id),d=me.drv;
   fs.runTransaction(function(t){return t.get(ref).then(function(x){if(!x.exists||x.data().status!=="searching")throw new Error("taken");t.update(ref,{status:"accepted",driver:info})})})
   .then(function(){myId=id;if(uL){uL();uL=null}if(uM)uM();uM=ref.onSnapshot(function(x){if(x.exists&&role==="d")dAct(x.data())})})
   .catch(function(){alert("Заказ уже занят")})})}
-function dAct(o){clearMap();var k=K(o);put("a",o.fl,k==="food"?"🍽":"📍");put("b",o.tl,"🏁");if(my)put("d",my,"🚕");
+function stepsD(ix,k){return stepsH(ix,k)}
+function dAct(o){clearMap();var k=K(o);put("a",o.fl,k==="taxi"?"📍":ICO[k]);put("b",o.tl,"🏁");if(my)put("d",my,"🚕");
  var N=k==="taxi"?{accepted:["Едете к пассажиру","Я на месте","arrived"],arrived:["Ждёте пассажира","Начать поездку","riding"],riding:["Поездка идёт","Завершить поездку","done"]}:{accepted:["Едете за заказом","Я на месте","arrived"],arrived:["Забираете заказ","Заказ у меня, еду","riding"],riding:["Везёте заказ","Доставил","done"]},n=N[o.status],tgt=o.status==="riding"?o.tl:o.fl,ix=ORD.indexOf(o.status);
- sheet('<div class="big">'+(n?n[0]:(o.status==="done"?"Заказ завершён ✔":"Заказ отменён"))+'</div>'+stepsH(ix,k)+'<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.fee!=null?o.fee:o.price)+' сом</b></div>'+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+'<div class="row">'+avH(o.pavatar,o.pname||o.pcontact,"sav")+'<div class="mut sm" style="flex:1">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+" · "+esc(o.pay)+"</div></div>"+
-  (k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+' · получатель <a href="tel:'+esc(o.rphone)+'">'+esc(o.rphone)+"</a></div>":"")+(k==="food"?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>"+(o.pay==="Наличные"?'<div class="sm" style="color:#e08a00">Принять наличными: '+o.price+" сом</div>":""):"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+
+ sheet('<div class="big">'+(n?n[0]:(o.status==="done"?"Заказ завершён ✔":"Заказ отменён"))+'</div>'+stepsD(ix,k)+'<div class="row"><span class="mut sm">'+esc(o.from)+" → "+esc(o.to)+"</span><b>"+(o.fee!=null?o.fee:o.price)+' сом</b></div>'+(o.free?'<div class="sm okt">🎁 Бесплатно для клиента (промокод)</div>':"")+'<div class="row">'+avH(o.pavatar,o.pname||o.pcontact,"sav")+'<div class="mut sm" style="flex:1">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+" · "+esc(o.pay)+"</div></div>"+
+  (k==="courier"?'<div class="sm">📦 '+esc(o.desc)+" · "+esc(o.size)+' · получатель <a href="tel:'+esc(o.rphone)+'">'+esc(o.rphone)+"</a></div>":"")+((k==="food"||k==="shop")?'<div class="sm">'+(o.items||[]).map(function(i){return i.q+"× "+esc(i.n)}).join(", ")+"</div>"+(o.pay==="Наличные"?'<div class="sm" style="color:#e08a00">Принять наличными: '+o.price+" сом</div>":""):"")+((o.opts&&o.opts.length)?'<div class="sm">Пожелания: '+esc(o.opts.join(", "))+"</div>":"")+(o.cmt?'<div class="sm">💬 '+esc(o.cmt)+"</div>":"")+
   (n?'<a class="btn sec" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination='+Number(tgt[0])+","+Number(tgt[1])+'">🧭 Проложить маршрут</a><button class="btn ok" id="nx">'+n[1]+"</button>"+(o.status==="riding"?"":'<button class="btn sec" id="dc">Отменить заказ</button>'):'<button class="btn" id="bk">К списку заказов</button>'));
  map.fitBounds([o.fl,o.tl],{paddingTopLeft:[40,80],paddingBottomRight:[40,380]});
  var nx=$("nx");if(nx)nx.onclick=function(){fs.collection("orders").doc(myId).update({status:n[2]}).catch(function(e){alert("Ошибка: "+(e.code||e.message))})};
@@ -549,11 +535,51 @@ function dAct(o){clearMap();var k=K(o);put("a",o.fl,k==="food"?"🍽":"📍");pu
  var bk=$("bk");if(bk)bk.onclick=function(){if(uM){uM();uM=null}myId=null;clearMap();dLine()};
  if(bk&&o.status==="done")bk.insertAdjacentHTML("beforebegin",'<div class="box">'+(o.rating?"Клиент поставил: "+"★".repeat(o.rating):"Клиент ещё не оценил")+"</div>")}
 
-function stopAll(){[uO,uL,uM].forEach(function(u){if(u)u()});uO=uL=uM=null;cur=null;curId=null;myId=null;if(gp!==null){navigator.geolocation.clearWatch(gp);gp=null}clearMap();role="p"}
+/* ---------- админ-панель ---------- */
+var af="pending";
+function admOpen(){ov("Админ-панель",'<div class="chips" id="at"><button class="chip on" data-a="d">Водители</button><button class="chip" data-a="r">Заведения и магазины</button><button class="chip" data-a="o">Заказы</button></div><div id="ad"></div>');
+ document.querySelectorAll("#at .chip").forEach(function(b){b.onclick=function(){document.querySelectorAll("#at .chip").forEach(function(x){x.classList.toggle("on",x===b)});({d:admD,r:admR,o:admO})[b.dataset.a]()}});admD()}
+var ST={pending:"Ожидают",approved:"Одобрены",rejected:"Отклонены",blocked:"Заблокированы"};
+function admD(){$("ad").innerHTML='<div class="chips">'+Object.keys(ST).map(function(k){return'<button class="chip'+(af===k?" on":"")+'" data-f="'+k+'">'+ST[k]+"</button>"}).join("")+'</div><div id="dl" class="mut">Загрузка…</div>';
+ document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){af=b.dataset.f;admD()}});
+ fs.collection("drivers").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;if(d.status===af)a.push(d)});a.sort(function(x,y){return y.created-x.created});
+  $("dl").className="";$("dl").innerHTML=a.length?a.map(function(d){
+   var miss=(d.kind!=="courier"&&!d.sts)?'<div class="warn">⚠ Нет техпаспорта</div>':"";
+   var miss2=(d.kind!=="courier"&&!d.carPhoto)?'<div class="warn">⚠ Нет фото автомобиля</div>':"";
+   return'<div class="box"><b>'+esc(d.name)+'</b> <span class="badge">'+(d.kind==="courier"?"курьер":"такси")+'</span><div class="sm mut">'+esc(d.phone)+" · "+esc(d.email)+'</div><div class="sm">'+esc(d.car)+(d.plate?" · "+esc(d.plate):"")+'</div><div class="sm mut">'+new Date(d.created).toLocaleString("ru-RU")+"</div>"+miss+miss2+(d.note?'<div class="sm">Причина: '+esc(d.note)+"</div>":"")+
+   img(d.face,"Фото с лица")+img(d.avatar,"Фото профиля")+img(d.lic,"Права / паспорт")+img(d.sts,"Техпаспорт")+img(d.carPhoto,"Фото автомобиля")+
+   (d.status==="pending"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">✔ Одобрить</button><button class="btn bad" data-u="'+d.id+'" data-s="rejected">✖ Отклонить</button>':"")+(d.status==="approved"?'<button class="btn bad" data-u="'+d.id+'" data-s="blocked">Заблокировать</button>':"")+(d.status==="rejected"||d.status==="blocked"?'<button class="btn ok" data-u="'+d.id+'" data-s="approved">Одобрить</button>':"")+"</div>"}).join(""):'<div class="mut">Пусто</div>';
+  document.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){var s=b.dataset.s,note="";if(s==="rejected"||s==="blocked"){note=prompt("Причина (увидит водитель)")||""}
+   fs.doc("drivers/"+b.dataset.u).update({status:s,note:note}).then(admD).catch(alertE)}})}).catch(function(e){$("dl").textContent="Ошибка: "+(e.code||e.message)})}
+
+function lookupUser(em,cb){if(!em)return cb("");
+ fs.collection("users").where("email","==",em).limit(1).get().then(function(q){if(!q.empty)return cb(q.docs[0].id);
+  return fs.collection("users").where("email","==",em.toLowerCase()).limit(1).get().then(function(q2){cb(q2.empty?null:q2.docs[0].id)})}).catch(function(){cb(null)})}
+function admR(){$("ad").innerHTML='<button class="btn" id="ra">+ Добавить заведение или магазин</button><div id="rl2" class="mut" style="margin-top:10px">Загрузка…</div>';
+ $("ra").onclick=function(){ov("Новое заведение",'<div class="h">Тип</div><select id="at2"><option value="food">Еда (ресторан, кафе)</option><option value="shop">Магазин</option></select><input id="an" placeholder="Название"><input id="ac" placeholder="Категория (например: Бургеры, Продукты)"><div class="h">Владелец</div><input id="ae" placeholder="Почта владельца (он должен быть зарегистрирован)"><div class="err" id="ae2"></div><button class="btn" id="anx">Далее: адрес на карте</button>');
+  $("anx").onclick=function(){var n=$("an").value.trim(),em=$("ae").value.trim().toLowerCase(),t=$("at2").value,c=$("ac").value.trim();
+   if(!n){$("ae2").textContent="Введите название";return}
+   if(em&&em.indexOf("@")<0){$("ae2").textContent="Неверная почта";return}
+   lookupUser(em,function(u){if(u===null){$("ae2").textContent="Пользователь с такой почтой не найден. Пусть сначала зарегистрируется";return}
+    ovClose();pick=function(x){pick=null;fs.collection("restaurants").add({name:n,cat:c,type:t,lat:x.lat,lng:x.lng,addr:x.label,menu:[],open:true,status:"approved",ownerUid:u||"",ownerEmail:em,created:Date.now()}).then(function(){alert("Добавлено");admOpen();admR()}).catch(alertE)};
+    openSearch("Адрес")})}};
+ fs.collection("restaurants").get().then(function(q){var a=[];q.forEach(function(x){var d=x.data();d.id=x.id;a.push(d)});
+  $("rl2").className="";$("rl2").innerHTML=a.length?a.map(function(r){return'<div class="box"><b>'+esc(r.name)+'</b> <span class="badge">'+(r.type==="shop"?"магазин":"кафе")+'</span> <span class="mut sm">'+esc(r.cat||"")+'</span><div class="sm mut">'+esc(r.addr||"")+'</div><div class="sm">'+(r.ownerUid?"👤 Владелец: "+esc(r.ownerEmail||""):"👤 Владелец не назначен")+" · товаров: "+(r.menu||[]).length+'</div><button class="btn" data-ed="'+r.id+'">Управлять товарами</button><button class="btn sec" data-ow="'+r.id+'">'+(r.ownerUid?"Сменить владельца":"Назначить владельца")+'</button>'+(r.ownerUid?'<button class="btn sec" data-ow0="'+r.id+'">Снять владельца</button>':"")+'<button class="btn sec" data-o="'+r.id+'" data-v="'+(r.open===false?"1":"0")+'">'+(r.open===false?"Показать в приложении":"Скрыть из приложения")+'</button><button class="btn bad" data-r="'+r.id+'">Удалить</button></div>'}).join(""):'<div class="mut">Пока ничего нет</div>';
+  document.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){ovClose();hideScr();pEdit(b.dataset.ed,function(){admOpen();admR()})}});
+  document.querySelectorAll("[data-ow]").forEach(function(b){b.onclick=function(){var em=(prompt("Почта владельца (он должен быть зарегистрирован)")||"").trim().toLowerCase();if(!em)return;if(em.indexOf("@")<0){alert("Неверная почта");return}
+   lookupUser(em,function(u){if(!u){alert("Пользователь с такой почтой не найден");return}fs.doc("restaurants/"+b.dataset.ow).update({ownerUid:u,ownerEmail:em}).then(admR).catch(alertE)})}});
+  document.querySelectorAll("[data-ow0]").forEach(function(b){b.onclick=function(){if(confirm("Снять владельца?"))fs.doc("restaurants/"+b.dataset.ow0).update({ownerUid:"",ownerEmail:""}).then(admR).catch(alertE)}});
+  document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){fs.doc("restaurants/"+b.dataset.o).update({open:b.dataset.v==="1"}).then(admR)}});
+  document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){if(confirm("Удалить?"))fs.doc("restaurants/"+b.dataset.r).delete().then(admR)}})}).catch(function(e){$("rl2").textContent="Ошибка: "+(e.code||e.message)})}
+function admO(){$("ad").innerHTML='<div id="ol2" class="mut">Загрузка…</div>';
+ fs.collection("orders").orderBy("created","desc").limit(30).get().then(function(q){var h="";q.forEach(function(x){var o=x.data(),k=K(o);h+='<div class="box"><b>'+ICO[k]+" "+esc(o.from)+" → "+esc(o.to)+'</b><div class="sm mut">'+new Date(o.created).toLocaleString("ru-RU")+" · "+esc(o.status)+" · "+o.price+" сом"+(o.promo?" · промокод "+esc(o.promo):"")+"</div>"+(o.pcontact?'<div class="sm">Клиент: '+esc(o.pname||"")+" "+esc(o.pcontact)+"</div>":"")+(o.driver?'<div class="sm">Исполнитель: '+esc(o.driver.name)+"</div>":"")+"</div>"});
+  $("ol2").className="";$("ol2").innerHTML=h||"Заказов нет"}).catch(function(e){$("ol2").textContent="Ошибка: "+(e.code||e.message)})}
+
 function setRole(r){if(r==="d"&&!(me.drv&&me.drv.status==="approved")){alert("Доступ только для одобренных водителей");r="p"}
  role=r;clearMap();
- if(r==="p"){if(uL){uL();uL=null}var id=load("activeOrder");if(id&&!curId)watch(id);else if(curId&&cur)render(cur);else{home();locate()}}
+ if(r==="p"){if(uL){uL();uL=null}var id=load("activeOrder");if(id&&!curId)watch(id);else if(curId&&cur)render(cur);else{svc="home";home()}}
  else{if(uO){uO();uO=null;curId=null}dHome()}}
+function stopAll(){[uO,uL,uM].forEach(function(u){if(u)u()});uO=uL=uM=null;cur=null;curId=null;myId=null;if(gp!==null){navigator.geolocation.clearWatch(gp);gp=null}clearMap();role="p"}
 </script>
 </body>
 </html>
