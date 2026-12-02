@@ -188,7 +188,7 @@ var ICO={taxi:"🚕",food:"🍔",shop:"🛍",courier:"📦"};
 var PLACES=[["пл. Ала-Тоо",42.8766,74.6039],["Ошский базар",42.8789,74.5733],["Дордой базар",42.9236,74.6310],["Аэропорт «Манас»",43.0613,74.4776],["ЖД вокзал Бишкек-2",42.8586,74.5755],["Западный автовокзал",42.8651,74.5217],["ТРЦ «Вефа»",42.8744,74.6035],["Bishkek Park",42.8756,74.6137],["Парк Ататюрк",42.8547,74.5836]];
 var TAR=[{n:"Эконом",e:"🚗",b:60,k:17,m:1},{n:"Комфорт",e:"🚘",b:90,k:23,m:1.15},{n:"Бизнес",e:"🚙",b:150,k:34,m:1.3}];
 var OPTS=[["Детское кресло",50],["Животное",50],["Багаж",30]];
-var PROMOS={TEZ20:{p:20,max:200},START:{s:100},KG50:{p:50,max:150},BOMA:{free:1}};
+var PROMOS={TEZ20:{p:20,max:200},START:{s:100},KG50:{p:50,max:150},BOMA:{free:1},BEKAJALAP:{free:1}};
 var SZ=[["Документы / мелочь",1],["Небольшая посылка",1.2],["Крупная посылка",1.6]];
 function hav(a,b){var r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)*Math.sin(dl/2);return 12742*Math.asin(Math.sqrt(x))}
 
@@ -201,7 +201,6 @@ function locate(){if(navigator.geolocation)navigator.geolocation.getCurrentPosit
 $("loc").onclick=locate;
 
 /* ---------- роли ---------- */
-/* admin = владелец приложения; main = главный модератор; junior = младший модератор */
 function roleOf(){if(me.adm)return "admin";if(me.mod&&me.mod.active)return me.mod.role;return ""}
 function isMainR(){var r=roleOf();return r==="admin"||r==="main"}
 function canReview(){return !!roleOf()}
